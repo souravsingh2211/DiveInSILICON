@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, DateTime, func
+from sqlalchemy import Column, Date, Integer, String, DateTime, ForeignKey, UniqueConstraint, func
 from database import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -8,3 +9,38 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     password_hash = Column(String, nullable=True)  # Google users ke liye khali
     created_at = Column(DateTime, server_default=func.now())
+
+
+class Progress(Base):
+    """One row per finished step. item is e.g. 'course:uvm' or 'project:p-alu'."""
+    __tablename__ = "progress"
+    __table_args__ = (UniqueConstraint("user_id", "item", "step", name="uq_progress_step"),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    item = Column(String(80), nullable=False)
+    step = Column(Integer, nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class SocialAccount(Base):
+    """Links a user to a Google / Microsoft / Apple account (provider + that provider's user id)."""
+    __tablename__ = "social_accounts"
+    __table_args__ = (UniqueConstraint("provider", "subject", name="uq_social_subject"),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    provider = Column(String(20), nullable=False)
+    subject = Column(String(255), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class ActivityDay(Base):
+    """How many steps a user finished on one day (their local date), and the last item they worked on.
+    Powers the dashboard streak, activity chart and "continue where you left off"."""
+    __tablename__ = "activity_days"
+    __table_args__ = (UniqueConstraint("user_id", "day", name="uq_activity_day"),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    day = Column(Date, nullable=False)
+    count = Column(Integer, nullable=False, default=0)
+    last_item = Column(String(80), nullable=True)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

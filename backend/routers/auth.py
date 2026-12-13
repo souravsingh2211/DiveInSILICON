@@ -1,13 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+import re
+
 import jwt
-import requests
 
 from database import get_db
 from models import User
 from security import hash_password, verify_password, make_token, SECRET
+from ratelimit import client_ip, login_by_email, login_by_ip, password_by_user, signup_by_ip
 
 router = APIRouter(prefix="/api/auth")
 bearer = HTTPBearer(auto_error=False)
@@ -24,29 +26,51 @@ class LoginIn(BaseModel):
     password: str
 
 
-class GoogleLoginIn(BaseModel):
-    access_token: str
+class ProfileIn(BaseModel):
+    name: str
+
+
+class PasswordIn(BaseModel):
+    current_password: str = ""
+    new_password: str
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def public_user(u: User):
+    return {
+        "id": u.id,
+        "name": u.name,
+        "email": u.email,
+        "has_password": bool(u.password_hash),
+    }
 
 
 def auth_response(u: User):
     return {
         "access_token": make_token(u.id),
         "token_type": "bearer",
-        "user": {
-            "id": u.id,
-            "name": u.name,
-            "email": u.email,
-        },
+        "user": public_user(u),
     }
 
 
 @router.post("/signup")
-def signup(d: SignupIn, db: Session = Depends(get_db)):
+def signup(d: SignupIn, request: Request, db: Session = Depends(get_db)):
+    ip = client_ip(request)
+    signup_by_ip.check(ip)
     email = d.email.strip().lower()
+    name = d.name.strip()
+
+    if not name:
+        raise HTTPException(status_code=422, detail="Please enter your name")
+
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=422, detail="Please enter a valid email address")
 
     if len(d.password) < 8:
         raise HTTPException(
-            status_code=400,
+            status_code=422,
             detail="Password must be at least 8 characters",
         )
 
@@ -57,7 +81,7 @@ def signup(d: SignupIn, db: Session = Depends(get_db)):
         )
 
     u = User(
-        name=d.name.strip(),
+        name=name,
         email=email,
         password_hash=hash_password(d.password),
     )
@@ -65,13 +89,17 @@ def signup(d: SignupIn, db: Session = Depends(get_db)):
     db.add(u)
     db.commit()
     db.refresh(u)
+    signup_by_ip.hit(ip)
 
     return auth_response(u)
 
 
 @router.post("/login")
-def login(d: LoginIn, db: Session = Depends(get_db)):
+def login(d: LoginIn, request: Request, db: Session = Depends(get_db)):
     email = d.email.strip().lower()
+    ip = client_ip(request)
+    login_by_ip.check(ip)
+    login_by_email.check(email)
 
     u = db.query(User).filter(User.email == email).first()
 
@@ -80,72 +108,15 @@ def login(d: LoginIn, db: Session = Depends(get_db)):
         or not u.password_hash
         or not verify_password(d.password, u.password_hash)
     ):
+        login_by_ip.hit(ip)
+        login_by_email.hit(email)
         raise HTTPException(
             status_code=401,
             detail="Incorrect email or password",
         )
 
+    login_by_email.reset(email)
     return auth_response(u)
-
-
-@router.post("/google")
-def google_login(d: GoogleLoginIn, db: Session = Depends(get_db)):
-    try:
-        response = requests.get(
-            "https://www.googleapis.com/oauth2/v3/userinfo",
-            headers={
-                "Authorization": f"Bearer {d.access_token}",
-            },
-            timeout=10,
-        )
-    except requests.RequestException:
-        raise HTTPException(
-            status_code=503,
-            detail="Could not contact Google. Please try again.",
-        )
-
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=401,
-            detail="Google sign-in failed. Please try again.",
-        )
-
-    google_user = response.json()
-
-    email = google_user.get("email", "").strip().lower()
-    name = google_user.get("name", "").strip()
-    email_verified = google_user.get("email_verified", False)
-
-    if not email or not name or email_verified is not True:
-        raise HTTPException(
-            status_code=401,
-            detail="Google account email could not be verified.",
-        )
-
-    user = db.query(User).filter(User.email == email).first()
-
-    if user:
-        # Do not automatically link Google to an existing password account.
-        if user.password_hash:
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "This email already has a password account. "
-                    "Please log in with your password."
-                ),
-            )
-    else:
-        user = User(
-            name=name,
-            email=email,
-            password_hash=None,
-        )
-
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-
-    return auth_response(user)
 
 
 def current_user(
@@ -185,8 +156,41 @@ def current_user(
 
 @router.get("/me")
 def me(u: User = Depends(current_user)):
-    return {
-        "id": u.id,
-        "name": u.name,
-        "email": u.email,
-    }
+    return public_user(u)
+
+
+@router.patch("/me")
+def update_me(
+    d: ProfileIn,
+    u: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    name = d.name.strip()
+    if not name or len(name) > 80:
+        raise HTTPException(status_code=422, detail="Name must be 1 to 80 characters")
+    u.name = name
+    db.commit()
+    db.refresh(u)
+    return public_user(u)
+
+
+@router.post("/password")
+def change_password(
+    d: PasswordIn,
+    u: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    # Social accounts sign in through their provider only (see routers/social.py), so they have no password to change.
+    if not u.password_hash:
+        raise HTTPException(status_code=400, detail="This account signs in with Google or Microsoft and has no password")
+    key = str(u.id)
+    password_by_user.check(key)
+    if not verify_password(d.current_password, u.password_hash):
+        password_by_user.hit(key)
+        raise HTTPException(status_code=401, detail="Current password is incorrect")
+    password_by_user.reset(key)
+    if len(d.new_password) < 8:
+        raise HTTPException(status_code=422, detail="Password must be at least 8 characters")
+    u.password_hash = hash_password(d.new_password)
+    db.commit()
+    return {"ok": True}

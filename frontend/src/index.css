@@ -2,3 +2,6 @@ html, body, #root {
   margin: 0;
   min-height: 100%;
 }
+/* Shown for a moment while a page's code loads */
+.page-loading { min-height: 100vh; background: #f3f6fb; }
+:root[data-theme="dark"] .page-loading { background: #0a0f1d; }

@@ -1,0 +1,29 @@
+.tilt-surface {
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease, border-color 260ms ease;
+}
+
+:root .tilt-surface.tilt-active {
+  transform: perspective(1050px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(-3px);
+  border-color: rgba(106, 139, 255, .58);
+  box-shadow: 0 22px 46px rgba(47, 91, 255, .17), inset 0 1px 0 rgba(255,255,255,.78);
+}
+
+:root[data-theme="dark"] .tilt-surface.tilt-active {
+  border-color: rgba(157, 177, 255, .42);
+  box-shadow: 0 24px 48px rgba(0,0,0,.38), 0 0 24px rgba(125,155,255,.12), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.tilt-surface :is(.cr-ic, .hm4-ic, .hm-wi, .dbx-ic, .dbx-cert-ic, .rm-course-number, .dt-num, .cv-play) {
+  transform: translateZ(0);
+  transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease;
+}
+
+.tilt-surface.tilt-active :is(.cr-ic, .hm4-ic, .hm-wi, .dbx-ic, .dbx-cert-ic, .rm-course-number, .dt-num, .cv-play) {
+  transform: translateZ(15px) rotate(-2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-surface { transition: none !important; }
+  :root .tilt-surface.tilt-active { transform: none !important; }
+}

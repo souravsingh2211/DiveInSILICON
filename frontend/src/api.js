@@ -34,3 +34,51 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
   return data
 }
+
+export async function streamChat(messages, onDelta, signal) {
+  const headers = { 'Content-Type': 'application/json' }
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response
+  try {
+    response = await fetch(`${BASE}/chat`, {
+      method: 'POST', headers, body: JSON.stringify({ messages }), signal,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw Object.assign(new Error('Cannot reach the server. Is the backend running?'), { status: 0 })
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    const detail = data?.detail
+    throw Object.assign(new Error(typeof detail === 'string' ? detail : 'The assistant could not answer. Please try again.'), { status: response.status })
+  }
+  if (!response.body) throw new Error('This browser does not support streaming chat responses.')
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done })
+      const events = buffer.split(/\r?\n\r?\n/)
+      buffer = events.pop() || ''
+      for (const event of events) {
+        const line = event.split(/\r?\n/).find(item => item.startsWith('data: '))
+        if (!line) continue
+        const payload = line.slice(6)
+        if (payload === '[DONE]') return
+        let data
+        try { data = JSON.parse(payload) } catch { continue }
+        if (data.error) throw new Error(data.error)
+        if (data.delta) onDelta(data.delta)
+      }
+      if (done) break
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}

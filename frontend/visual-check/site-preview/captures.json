@@ -1,0 +1,394 @@
+[
+  {
+    "title": "Home",
+    "slug": "home",
+    "route": "/",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-home.jpg",
+    "documentTitle": "DiveInSILICON · Learn VLSI and chip design",
+    "heading": "VLSI and ECE, explained clearly.",
+    "theme": "light",
+    "path": "/"
+  },
+  {
+    "title": "Courses",
+    "slug": "courses",
+    "route": "/courses",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-courses.jpg",
+    "documentTitle": "Courses · DiveInSILICON",
+    "heading": "Learn how chips get made.",
+    "theme": "light",
+    "path": "/courses"
+  },
+  {
+    "title": "Courses cards",
+    "slug": "courses-cards",
+    "route": "/courses",
+    "theme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-courses-cards.jpg"
+  },
+  {
+    "title": "Course detail",
+    "slug": "course-detail",
+    "route": "/courses/cmos-basics",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-course-detail.jpg",
+    "documentTitle": "Semiconductor Devices and CMOS Basics · DiveInSILICON",
+    "heading": "Semiconductor Devices and CMOS Basics",
+    "theme": "light",
+    "path": "/courses/cmos-basics"
+  },
+  {
+    "title": "Roadmap",
+    "slug": "roadmap",
+    "route": "/roadmap",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-roadmap.jpg",
+    "documentTitle": "Study roadmap · DiveInSILICON",
+    "heading": "Know what to learn next.",
+    "theme": "light",
+    "path": "/roadmap"
+  },
+  {
+    "title": "Interview",
+    "slug": "interview",
+    "route": "/interview",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-interview.jpg",
+    "documentTitle": "Interview prep · DiveInSILICON",
+    "heading": "Crack your VLSI interview.",
+    "theme": "light",
+    "path": "/interview"
+  },
+  {
+    "title": "Interview cards",
+    "slug": "interview-cards",
+    "route": "/interview",
+    "theme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-interview-cards.jpg"
+  },
+  {
+    "title": "Interview practice",
+    "slug": "interview-detail",
+    "route": "/interview/i-cmos",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-interview-detail.jpg",
+    "documentTitle": "CMOS and Devices · DiveInSILICON",
+    "heading": "CMOS and Devices",
+    "theme": "light",
+    "path": "/interview/i-cmos"
+  },
+  {
+    "title": "Projects",
+    "slug": "projects",
+    "route": "/projects",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-projects.jpg",
+    "documentTitle": "Projects · DiveInSILICON",
+    "heading": "Build things recruiters can see.",
+    "theme": "light",
+    "path": "/projects"
+  },
+  {
+    "title": "Internships",
+    "slug": "internships",
+    "route": "/internships",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-internships.jpg",
+    "documentTitle": "Internships · DiveInSILICON",
+    "heading": "Take your first step into the industry.",
+    "theme": "light",
+    "path": "/internships"
+  },
+  {
+    "title": "Playground",
+    "slug": "playground",
+    "route": "/playground",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-playground.jpg",
+    "documentTitle": "Verilog Playground · DiveInSILICON",
+    "heading": "",
+    "theme": "light",
+    "path": "/playground"
+  },
+  {
+    "title": "Login",
+    "slug": "login",
+    "route": "/login",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-login.jpg",
+    "documentTitle": "Log in · DiveInSILICON",
+    "heading": "Welcome back",
+    "theme": "light",
+    "path": "/login"
+  },
+  {
+    "title": "Signup",
+    "slug": "signup",
+    "route": "/signup",
+    "expectedTheme": "light",
+    "device": "desktop",
+    "filename": "desktop-light-signup.jpg",
+    "documentTitle": "Sign up · DiveInSILICON",
+    "heading": "Create account",
+    "theme": "light",
+    "path": "/signup"
+  },
+  {
+    "title": "Home",
+    "slug": "home",
+    "route": "/",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-home.jpg"
+  },
+  {
+    "title": "Courses",
+    "slug": "courses",
+    "route": "/courses",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-courses.jpg"
+  },
+  {
+    "title": "Courses cards",
+    "slug": "courses-cards",
+    "route": "/courses",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-courses-cards.jpg"
+  },
+  {
+    "title": "Interview",
+    "slug": "interview",
+    "route": "/interview",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-interview.jpg"
+  },
+  {
+    "title": "Interview cards",
+    "slug": "interview-cards",
+    "route": "/interview",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-interview-cards.jpg"
+  },
+  {
+    "title": "Playground",
+    "slug": "playground",
+    "route": "/playground",
+    "theme": "light",
+    "device": "mobile",
+    "filename": "mobile-light-playground.jpg"
+  },
+  {
+    "title": "Home",
+    "slug": "home",
+    "route": "/",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-home.jpg",
+    "documentTitle": "DiveInSILICON · Learn VLSI and chip design",
+    "heading": "VLSI and ECE, explained clearly.",
+    "theme": "dark",
+    "path": "/"
+  },
+  {
+    "title": "Courses",
+    "slug": "courses",
+    "route": "/courses",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-courses.jpg",
+    "documentTitle": "Courses · DiveInSILICON",
+    "heading": "Learn how chips get made.",
+    "theme": "dark",
+    "path": "/courses"
+  },
+  {
+    "title": "Courses cards",
+    "slug": "courses-cards",
+    "route": "/courses",
+    "theme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-courses-cards.jpg"
+  },
+  {
+    "title": "Course detail",
+    "slug": "course-detail",
+    "route": "/courses/cmos-basics",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-course-detail.jpg",
+    "documentTitle": "Semiconductor Devices and CMOS Basics · DiveInSILICON",
+    "heading": "Semiconductor Devices and CMOS Basics",
+    "theme": "dark",
+    "path": "/courses/cmos-basics"
+  },
+  {
+    "title": "Roadmap",
+    "slug": "roadmap",
+    "route": "/roadmap",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-roadmap.jpg",
+    "documentTitle": "Study roadmap · DiveInSILICON",
+    "heading": "Know what to learn next.",
+    "theme": "dark",
+    "path": "/roadmap"
+  },
+  {
+    "title": "Interview",
+    "slug": "interview",
+    "route": "/interview",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-interview.jpg",
+    "documentTitle": "Interview prep · DiveInSILICON",
+    "heading": "Crack your VLSI interview.",
+    "theme": "dark",
+    "path": "/interview"
+  },
+  {
+    "title": "Interview cards",
+    "slug": "interview-cards",
+    "route": "/interview",
+    "theme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-interview-cards.jpg"
+  },
+  {
+    "title": "Interview practice",
+    "slug": "interview-detail",
+    "route": "/interview/i-cmos",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-interview-detail.jpg",
+    "documentTitle": "CMOS and Devices · DiveInSILICON",
+    "heading": "CMOS and Devices",
+    "theme": "dark",
+    "path": "/interview/i-cmos"
+  },
+  {
+    "title": "Projects",
+    "slug": "projects",
+    "route": "/projects",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-projects.jpg",
+    "documentTitle": "Projects · DiveInSILICON",
+    "heading": "Build things recruiters can see.",
+    "theme": "dark",
+    "path": "/projects"
+  },
+  {
+    "title": "Internships",
+    "slug": "internships",
+    "route": "/internships",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-internships.jpg",
+    "documentTitle": "Internships · DiveInSILICON",
+    "heading": "Take your first step into the industry.",
+    "theme": "dark",
+    "path": "/internships"
+  },
+  {
+    "title": "Playground",
+    "slug": "playground",
+    "route": "/playground",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-playground.jpg",
+    "documentTitle": "Verilog Playground · DiveInSILICON",
+    "heading": "",
+    "theme": "dark",
+    "path": "/playground"
+  },
+  {
+    "title": "Login",
+    "slug": "login",
+    "route": "/login",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-login.jpg",
+    "documentTitle": "Log in · DiveInSILICON",
+    "heading": "Welcome back",
+    "theme": "dark",
+    "path": "/login"
+  },
+  {
+    "title": "Signup",
+    "slug": "signup",
+    "route": "/signup",
+    "expectedTheme": "dark",
+    "device": "desktop",
+    "filename": "desktop-dark-signup.jpg",
+    "documentTitle": "Sign up · DiveInSILICON",
+    "heading": "Create account",
+    "theme": "dark",
+    "path": "/signup"
+  },
+  {
+    "title": "Home",
+    "slug": "home",
+    "route": "/",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-home.jpg"
+  },
+  {
+    "title": "Courses",
+    "slug": "courses",
+    "route": "/courses",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-courses.jpg"
+  },
+  {
+    "title": "Courses cards",
+    "slug": "courses-cards",
+    "route": "/courses",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-courses-cards.jpg"
+  },
+  {
+    "title": "Interview",
+    "slug": "interview",
+    "route": "/interview",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-interview.jpg"
+  },
+  {
+    "title": "Interview cards",
+    "slug": "interview-cards",
+    "route": "/interview",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-interview-cards.jpg"
+  },
+  {
+    "title": "Playground",
+    "slug": "playground",
+    "route": "/playground",
+    "theme": "dark",
+    "device": "mobile",
+    "filename": "mobile-dark-playground.jpg"
+  }
+]

@@ -3,12 +3,28 @@
 export const NAV = [
   ['Home', '/'],
   ['Courses', '/courses'],
+  ['Roadmap', '/roadmap'],
   ['Interview prep', '/interview'],
   ['Projects', '/projects'],
   ['Internships', '/internships'],
+  ['Playground', '/playground'],
 ]
 
-const item = (id, title, tag, blurb, meta, skills) => ({ id, title, tag, blurb, meta, skills })
+const item = (id, title, tag, blurb, meta, skills, companies = []) => ({ id, title, tag, blurb, meta, skills, companies })
+
+export const INTERVIEW_COMPANIES = [
+  { id: 'nvidia', name: 'NVIDIA', focus: ['RTL design', 'Verification', 'Timing'] },
+  { id: 'amd', name: 'AMD', focus: ['RTL', 'Digital design', 'STA'] },
+  { id: 'intel', name: 'Intel', focus: ['Digital logic', 'RTL', 'Verification'] },
+  { id: 'qualcomm', name: 'Qualcomm', focus: ['Digital design', 'CDC', 'Timing'] },
+  { id: 'apple', name: 'Apple', focus: ['RTL', 'Low power', 'Verification'] },
+  { id: 'samsung', name: 'Samsung', focus: ['CMOS', 'Digital design', 'Physical design'] },
+  { id: 'broadcom', name: 'Broadcom', focus: ['RTL', 'Timing', 'Physical design'] },
+  { id: 'mediatek', name: 'MediaTek', focus: ['RTL', 'Verification', 'Digital design'] },
+  { id: 'synopsys', name: 'Synopsys', focus: ['Synthesis', 'STA', 'Verification'] },
+  { id: 'cadence', name: 'Cadence', focus: ['Digital design', 'STA', 'Verification'] },
+  { id: 'ti', name: 'Texas Instruments', focus: ['CMOS', 'Analog', 'Digital'] },
+]
 
 export const CATALOG = {
   interview: {
@@ -19,17 +35,17 @@ export const CATALOG = {
     icon: 'M4 5h16v11H9l-5 4z',
     filters: ['All', 'Question bank', 'Coding practice', 'Mock round'],
     items: [
-      item('i-cmos', 'CMOS and Devices', 'Question bank', 'Inverters, delays, MOSFET behaviour and the device basics interviewers start with.', ['40 questions', 'Beginner'], ['CMOS', 'MOSFET', 'Delay']),
-      item('i-digital', 'Digital Design', 'Question bank', 'Logic minimisation, FSMs, setup and hold, metastability and clock domain crossing.', ['50 questions', 'Beginner'], ['FSMs', 'Timing', 'CDC']),
-      item('i-rtl', 'RTL and Verilog', 'Question bank', 'Blocking vs non-blocking, synthesizable coding, latches and common pitfalls.', ['45 questions', 'Intermediate'], ['Verilog', 'RTL', 'Synthesis']),
-      item('i-sta', 'Static Timing Analysis', 'Question bank', 'Setup, hold, skew, OCV and how to fix timing violations.', ['30 questions', 'Intermediate'], ['STA', 'Slack', 'Clocks']),
-      item('i-dv', 'Verification and UVM', 'Question bank', 'Constrained-random testing, coverage, assertions and UVM concepts.', ['35 questions', 'Intermediate'], ['UVM', 'Coverage', 'SVA']),
-      item('i-pd', 'DFT and Physical Design', 'Question bank', 'Scan, ATPG, floorplanning, CTS, routing and signoff questions.', ['25 questions', 'Advanced'], ['DFT', 'CTS', 'Routing']),
-      item('i-code', 'RTL Coding Practice', 'Coding practice', 'Timed Verilog problems: FSMs, counters, FIFOs and arbiters.', ['40 problems', 'Intermediate'], ['Verilog', 'FSMs', 'FIFOs']),
-      item('i-puzzles', 'Digital Design Puzzles', 'Coding practice', 'Short logic puzzles that come up in design rounds.', ['30 puzzles', 'Beginner'], ['Logic', 'Counters', 'Gates']),
-      item('i-mock-rtl', 'Mock round: RTL Design', 'Mock round', 'A timed round with one RTL question, followed by a discussion of your code.', ['60 minutes', 'Intermediate'], ['Verilog', 'Design']),
-      item('i-mock-dv', 'Mock round: Verification', 'Mock round', 'Build a small testbench and talk through your verification plan.', ['60 minutes', 'Advanced'], ['SystemVerilog', 'UVM']),
-      item('i-mock-fund', 'Mock round: Fundamentals', 'Mock round', 'A mixed round on CMOS, digital design and timing basics.', ['45 minutes', 'Beginner'], ['CMOS', 'Digital']),
+      item('i-cmos', 'CMOS and Devices', 'Question bank', 'Inverters, delays, MOSFET behaviour and the device basics interviewers start with.', ['40 questions', 'Beginner'], ['CMOS', 'MOSFET', 'Delay'], ['Intel', 'Qualcomm', 'Samsung', 'Texas Instruments']),
+      item('i-digital', 'Digital Design', 'Question bank', 'Logic minimisation, FSMs, setup and hold, metastability and clock domain crossing.', ['50 questions', 'Beginner'], ['FSMs', 'Timing', 'CDC'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'Samsung', 'Broadcom', 'MediaTek', 'Synopsys', 'Cadence', 'Texas Instruments']),
+      item('i-rtl', 'RTL and Verilog', 'Question bank', 'Blocking vs non-blocking, synthesizable coding, latches and common pitfalls.', ['45 questions', 'Intermediate'], ['Verilog', 'RTL', 'Synthesis'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'Broadcom', 'MediaTek']),
+      item('i-sta', 'Static Timing Analysis', 'Question bank', 'Setup, hold, skew, OCV and how to fix timing violations.', ['30 questions', 'Intermediate'], ['STA', 'Slack', 'Clocks'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Broadcom', 'Synopsys', 'Cadence']),
+      item('i-dv', 'Verification and UVM', 'Question bank', 'Constrained-random testing, coverage, assertions and UVM concepts.', ['35 questions', 'Intermediate'], ['UVM', 'Coverage', 'SVA'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'MediaTek', 'Synopsys', 'Cadence']),
+      item('i-pd', 'DFT and Physical Design', 'Question bank', 'Scan, ATPG, floorplanning, CTS, routing and signoff questions.', ['25 questions', 'Advanced'], ['DFT', 'CTS', 'Routing'], ['NVIDIA', 'Intel', 'Samsung', 'Broadcom', 'Synopsys', 'Cadence']),
+      item('i-code', 'RTL Coding Practice', 'Coding practice', 'Timed Verilog problems: FSMs, counters, FIFOs and arbiters.', ['40 problems', 'Intermediate'], ['Verilog', 'FSMs', 'FIFOs'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'Broadcom', 'MediaTek']),
+      item('i-puzzles', 'Digital Design Puzzles', 'Coding practice', 'Short logic puzzles that come up in design rounds.', ['30 puzzles', 'Beginner'], ['Logic', 'Counters', 'Gates'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'MediaTek']),
+      item('i-mock-rtl', 'Mock round: RTL Design', 'Mock round', 'A timed round with one RTL question, followed by a discussion of your code.', ['60 minutes', 'Intermediate'], ['Verilog', 'Design'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'Broadcom', 'MediaTek']),
+      item('i-mock-dv', 'Mock round: Verification', 'Mock round', 'Build a small testbench and talk through your verification plan.', ['60 minutes', 'Advanced'], ['SystemVerilog', 'UVM'], ['NVIDIA', 'AMD', 'Intel', 'Qualcomm', 'Apple', 'MediaTek', 'Synopsys', 'Cadence']),
+      item('i-mock-fund', 'Mock round: Fundamentals', 'Mock round', 'A mixed round on CMOS, digital design and timing basics.', ['45 minutes', 'Beginner'], ['CMOS', 'Digital'], ['Intel', 'Qualcomm', 'Samsung', 'Texas Instruments']),
     ],
   },
   projects: {

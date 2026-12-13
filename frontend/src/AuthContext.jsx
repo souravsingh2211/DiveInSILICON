@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { api, getToken, setToken, clearToken } from './api'
-import { requestGoogleAccessToken } from './google'
+import { PROVIDERS } from './social'
 
 const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
@@ -22,12 +22,18 @@ export function AuthProvider({ children }) {
   const signup = async ({ name, email, password }) =>
     finish(await api('/auth/signup', { method: 'POST', body: { name, email, password } }))
 
-  const googleLogin = async () => {
-    const access_token = await requestGoogleAccessToken()
-    return finish(await api('/auth/google', { method: 'POST', body: { access_token } }))
+  // provider: 'google' | 'microsoft' | 'apple'
+  const socialLogin = async provider => {
+    const body = await PROVIDERS[provider]()
+    return finish(await api(`/auth/${provider}`, { method: 'POST', body }))
   }
 
   const logout = () => { clearToken(); setUser(null) }
 
-  return <Ctx.Provider value={{ user, loading, login, signup, googleLogin, logout }}>{children}</Ctx.Provider>
+  const updateProfile = async ({ name }) => { const u = await api('/auth/me', { method: 'PATCH', body: { name } }); setUser(u); return u }
+
+  const changePassword = ({ current_password, new_password }) =>
+    api('/auth/password', { method: 'POST', body: { current_password, new_password } })
+
+  return <Ctx.Provider value={{ user, loading, login, signup, socialLogin, logout, updateProfile, changePassword }}>{children}</Ctx.Provider>
 }

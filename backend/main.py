@@ -1,23 +1,34 @@
+import os
+
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import engine, Base
-import models
+import models  # noqa: F401  (registers the tables)
 from routers.auth import router as auth_router
+from routers.progress import router as progress_router
+from routers.social import router as social_router
+from routers.chat import router as chat_router
 
+load_dotenv()
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+app = FastAPI(title="DiveInSILICON API")
 
+origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(auth_router)
+app.include_router(progress_router)
+app.include_router(social_router)
+app.include_router(chat_router)
 
 
 @app.get("/")

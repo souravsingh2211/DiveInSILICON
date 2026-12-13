@@ -66,6 +66,7 @@ export default function Footer({ onStart, onCourses, onLogin, onHome, onNavigate
             <li><a href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Interview prep</a></li>
             <li><a href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>Projects</a></li>
             <li><a href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Internships</a></li>
+            <li><a href="/playground" onClick={e => go(onNavigate && (() => onNavigate('/playground')), e)}>Verilog Playground</a></li>
             <li><a href="/login" onClick={e => go(onLogin, e)}>Log in</a></li>
             <li><a href="/signup" onClick={e => go(onStart, e)}>Sign up</a></li>
           </ul>
