@@ -24,8 +24,12 @@
 .iv-company-options button:hover{transform:translateY(-1px);border-color:rgba(83,124,207,.38);box-shadow:inset 0 1px 0 #fff,0 8px 16px rgba(65,97,151,.09)}
 .iv-company-options button.iv-company-on{border:2px solid rgba(65,105,198,.74);padding:5px 9px;background:linear-gradient(135deg,rgba(218,232,255,.96),rgba(194,218,252,.84));box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(52,92,174,.15);color:#183d91}
 .iv-company-mark{display:grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid rgba(255,255,255,.96);border-radius:9px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(208,226,255,.72));box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(57,91,155,.08);color:#4d6ba7;font:800 9px var(--D);letter-spacing:-.03em}
+.iv-company-logo{width:34px;height:32px;padding:5px;background:rgba(255,255,255,.96)}
+.iv-company-logo-wide{width:44px;padding:5px 3px}
+.iv-company-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .iv-company-name{line-height:1.2}
 .iv-company-options button.iv-company-on .iv-company-mark{border-color:rgba(255,255,255,.9);background:linear-gradient(135deg,#fff,rgba(184,211,255,.9));color:#2e56b0}
+.iv-company-options button.iv-company-on .iv-company-logo{background:#fff}
 .iv-focus-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
 .iv-focus-line>b{font-size:11px;font-weight:800;color:#405786}
 .iv-focus-line>div{display:flex;flex-wrap:wrap;gap:5px}
@@ -54,7 +58,9 @@
 :root[data-theme="dark"] .iv-company-options button.iv-company-on{background:linear-gradient(135deg,rgba(73,104,183,.52),rgba(48,70,134,.58));border-color:rgba(169,191,255,.88);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 2px rgba(119,155,255,.13),0 8px 20px rgba(0,0,0,.2)}
 :root[data-theme="dark"] .iv-company-mark{background:linear-gradient(135deg,rgba(222,233,255,.18),rgba(113,141,213,.16));border-color:rgba(228,236,255,.22);color:#d6e2ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
 :root[data-theme="dark"] .iv-company-options button.iv-company-on .iv-company-mark{background:linear-gradient(135deg,rgba(241,246,255,.26),rgba(168,193,255,.22));border-color:rgba(255,255,255,.36);color:#fff}
+:root[data-theme="dark"] .iv-company-logo,:root[data-theme="dark"] .iv-company-options button.iv-company-on .iv-company-logo{background:#fff;border-color:rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.16)}
 :root[data-theme="dark"] .iv-focus-line span,:root[data-theme="dark"] .iv-related-companies span{background:rgba(125,155,255,.12);border-color:rgba(255,255,255,.12);color:#c1cef0}
 :root[data-theme="dark"] .iv-company-copy>p.iv-company-note,:root[data-theme="dark"] .iv-related-companies small{color:#a0aec7}
 
 @media(max-width:760px){.iv-company-panel{width:calc(100% - 40px);grid-template-columns:1fr;padding:22px 20px;gap:0}.iv-chip-art{display:none}.iv-company-options{grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px}.iv-company-options button{min-height:44px;padding:5px 8px;font-size:11px}.iv-company-options button.iv-company-on{padding:4px 7px}.iv-company-mark{width:27px;height:27px}}
+@media(max-width:760px){.iv-company-logo{width:32px;height:30px}.iv-company-logo-wide{width:40px}}

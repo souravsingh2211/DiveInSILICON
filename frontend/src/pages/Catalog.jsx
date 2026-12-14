@@ -22,7 +22,7 @@ const INTERVIEW_THUMBNAILS = {
   'i-mock-dv': 'uvm',
   'i-mock-fund': 'cmos-basics',
 }
-const COMPANY_MARKS = { nvidia: 'NV', amd: 'AMD', intel: 'IN', qualcomm: 'Q', apple: 'A', samsung: 'S', broadcom: 'B', mediatek: 'MT', synopsys: 'SY', cadence: 'CA', ti: 'TI' }
+const WIDE_COMPANY_LOGOS = new Set(['synopsys', 'cadence', 'ti'])
 
 /** One page component for 'interview', 'projects' and 'internships'. */
 export default function Catalog({ kind }) {
@@ -69,7 +69,12 @@ export default function Catalog({ kind }) {
             <div className="iv-company-options" aria-label="Filter interview practice by company">
               <button type="button" aria-label="All companies" aria-pressed={company === 'All companies'} className={company === 'All companies' ? 'iv-company-on' : ''} onClick={() => setCompany('All companies')}><span className="iv-company-mark" aria-hidden="true">ALL</span><span className="iv-company-name">All companies</span></button>
               {INTERVIEW_COMPANIES.map(c => (
-                <button key={c.id} type="button" aria-label={c.name} aria-pressed={company === c.name} className={company === c.name ? 'iv-company-on' : ''} onClick={() => setCompany(c.name)}><span className="iv-company-mark" aria-hidden="true">{COMPANY_MARKS[c.id]}</span><span className="iv-company-name">{c.name}</span></button>
+                <button key={c.id} type="button" aria-label={c.name} aria-pressed={company === c.name} className={company === c.name ? 'iv-company-on' : ''} onClick={() => setCompany(c.name)}>
+                  <span className={`iv-company-mark iv-company-logo${WIDE_COMPANY_LOGOS.has(c.id) ? ' iv-company-logo-wide' : ''}`} aria-hidden="true">
+                    <img src={`/company-logos/${c.id}.svg`} alt="" width="32" height="32" decoding="async" />
+                  </span>
+                  <span className="iv-company-name">{c.name}</span>
+                </button>
               ))}
             </div>
             <div className="iv-focus-line" aria-live="polite">

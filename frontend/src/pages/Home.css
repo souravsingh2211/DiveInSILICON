@@ -74,6 +74,7 @@ h1{font:800 clamp(38px,5.2vw,68px)/1.02 var(--D);letter-spacing:-.02em}
 .hm-cband h2{margin:0 auto}
 .hm-cband .hm-lead{margin:14px auto 0}
 .hm-ctab{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+.hm > .hm-sec:last-of-type{padding-bottom:clamp(56px,7vw,104px)}
 .hm-foot{max-width:1200px;margin:80px auto 0;padding:26px 32px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;border-top:1px solid rgba(14,27,51,.1)}
 .hm-foot span:first-child{opacity:.6}
 .hm-fl2{display:flex;gap:22px}
