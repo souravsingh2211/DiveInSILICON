@@ -9,6 +9,8 @@ A learning site for VLSI and chip design. It has courses that follow the chip de
 
 You need Python 3.11+ and Node 20+.
 
+**Quick start:** after the one-time setup below, run `.\start.ps1` from the project folder. It opens the backend and the frontend in two windows. Sign-in only works while the backend window is open.
+
 ### 1. Backend (http://localhost:8000)
 
 ```powershell

@@ -12,6 +12,8 @@ export const setToken = (token, remember = true) => {
   ;(remember ? localStorage : sessionStorage).setItem(KEY, token)
 }
 
+const DOWN = 'Cannot reach the server. Start the backend (backend\\run.ps1) and try again.'
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = {}
   const token = getToken()
@@ -22,10 +24,12 @@ export async function api(path, { method = 'GET', body } = {}) {
   try {
     res = await fetch(BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined })
   } catch {
-    throw new Error('Cannot reach the server. Is the backend running?')
+    throw new Error(DOWN)
   }
   const data = await res.json().catch(() => null)
   if (!res.ok) {
+    // In development the Vite proxy answers 500/502/504 with no JSON when the backend is not running
+    if (!data && res.status >= 500) throw new Error(DOWN)
     const d = data && data.detail
     let msg = 'Something went wrong'
     if (typeof d === 'string') msg = d
@@ -47,11 +51,12 @@ export async function streamChat(messages, onDelta, signal) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw Object.assign(new Error('Cannot reach the server. Is the backend running?'), { status: 0 })
+    throw Object.assign(new Error(DOWN), { status: 0 })
   }
 
   if (!response.ok) {
     const data = await response.json().catch(() => null)
+    if (!data && response.status >= 500) throw Object.assign(new Error(DOWN), { status: 0 })
     const detail = data?.detail
     throw Object.assign(new Error(typeof detail === 'string' ? detail : 'The assistant could not answer. Please try again.'), { status: response.status })
   }
