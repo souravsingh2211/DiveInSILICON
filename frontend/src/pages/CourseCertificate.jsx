@@ -14,11 +14,12 @@ function fit(ctx, text, font, size, maxWidth) {
   do { ctx.font = `${font.replace('{s}', s)}` } while (ctx.measureText(text).width > maxWidth && (s -= 2) > 20)
 }
 
-async function draw({ name, course, skills, date, id }) {
+async function draw({ name, course, skills, date, id }, scale = 1) {
   try { await document.fonts.ready } catch { /* fonts API missing: system fonts are fine */ }
   const c = document.createElement('canvas')
-  c.width = W; c.height = H
+  c.width = W * scale; c.height = H * scale
   const ctx = c.getContext('2d')
+  ctx.scale(scale, scale)
   const D = "'Exo 2','Arial Black',system-ui,sans-serif", T = "'Public Sans',Arial,sans-serif"
 
   // background and frame
@@ -62,6 +63,42 @@ async function draw({ name, course, skills, date, id }) {
   return c
 }
 
+// PDF text string as UTF-16BE hex, so any name (Hindi, accents...) survives in the document title.
+function pdfText(s) {
+  let hex = 'FEFF'
+  for (let i = 0; i < s.length; i++) hex += s.charCodeAt(i).toString(16).padStart(4, '0')
+  return `<${hex}>`
+}
+
+// One-page landscape A4 PDF with the canvas as a full-page JPEG. No library needed:
+// a PDF is a few numbered objects plus a table of their byte offsets.
+async function canvasToPdf(canvas, title) {
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92))
+  const jpeg = new Uint8Array(await blob.arrayBuffer())
+  const pw = 842, ph = 595 // A4 landscape in points; the certificate has the same shape
+  const enc = new TextEncoder()
+  const parts = [], offsets = []
+  let len = 0
+  const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length }
+  const obj = (n, body) => { offsets[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n') }
+  const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`
+
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'))
+  obj(2, () => add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'))
+  obj(3, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`))
+  obj(4, () => {
+    add(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`)
+    add(jpeg); add('\nendstream')
+  })
+  obj(5, () => add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`))
+  obj(6, () => add(`<< /Title ${pdfText(title)} /Producer (DiveInSILICON) >>`))
+  const xref = len
+  add(`xref\n0 7\n0000000000 65535 f \n${offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`)
+  add(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`)
+  return new Blob(parts, { type: 'application/pdf' })
+}
+
 // Shown on a course page once every module is marked complete.
 export default function CourseCertificate({ user, course }) {
   const [preview, setPreview] = useState(null)
@@ -76,12 +113,20 @@ export default function CourseCertificate({ user, course }) {
     return () => { live = false }
   }, [user.name, course.title, course.skills, date, id])
 
+  const [busy, setBusy] = useState(false)
   const download = async () => {
-    const c = await draw(data)
-    const a = document.createElement('a')
-    a.href = c.toDataURL('image/png')
-    a.download = `DiveInSILICON-${course.id}-certificate.png`
-    a.click()
+    setBusy(true)
+    try {
+      const pdf = await canvasToPdf(await draw(data, 2), `${course.title} certificate - ${user.name}`)
+      const url = URL.createObjectURL(pdf)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `DiveInSILICON-${course.id}-certificate.pdf`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const linkedIn = 'https://www.linkedin.com/profile/add?' + new URLSearchParams({
@@ -96,7 +141,7 @@ export default function CourseCertificate({ user, course }) {
         <h2 id="cert-h">Well done, {user.name.split(' ')[0]}!</h2>
         <p>You finished every module of {course.title}. Download your certificate or add it to your LinkedIn profile.</p>
         <div className="dt-acts">
-          <button type="button" className="cr-go" onClick={download}>Download certificate</button>
+          <button type="button" className="cr-go" onClick={download} disabled={busy}>{busy ? 'Preparing PDF…' : 'Download PDF'}</button>
           <a className="dt-btn" href={linkedIn} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
         </div>
       </div>
