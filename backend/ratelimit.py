@@ -65,3 +65,7 @@ login_by_ip = AttemptLimiter(limit=30, window_seconds=15 * 60)
 password_by_user = AttemptLimiter(limit=8, window_seconds=15 * 60)
 # New accounts per IP.
 signup_by_ip = AttemptLimiter(limit=10, window_seconds=60 * 60)
+# Payment orders started per user.
+order_by_user = AttemptLimiter(limit=10, window_seconds=60 * 60)
+# Contact form messages per IP.
+contact_by_ip = AttemptLimiter(limit=5, window_seconds=60 * 60)

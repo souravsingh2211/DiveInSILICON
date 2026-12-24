@@ -1,0 +1,202 @@
+{
+  "overview": "I2C connects many chips with only two wires: SCL (clock) and SDA (data). Nobody drives the wires high. Each chip can only pull a line low or let go, and a resistor pulls it back up. This is why the bus needs **pull-up resistors**.\n\nThis master does complete register transfers. A write sends START, the device address, the register address, the data and STOP. A read sends the register address first, then a repeated START, then reads one byte and answers with NACK to say that it wants no more. If the device does not acknowledge, the master stops cleanly and sets `ack_error`.\n\nEvery bit is split into four quarters. SCL is low in quarters 3 and 0 and high in 1 and 2, so SDA always changes in the middle of the low time. The master also waits when a device holds SCL low (clock stretching).\n\nThe board demo talks to a 24LC02B, a cheap 256-byte EEPROM. It keeps the data without power.",
+  "spec": [
+    [
+      "Clock",
+      "100 MHz"
+    ],
+    [
+      "Bus speed",
+      "100 kHz with QUARTER = 250 (a little slower in practice, because the master waits until SCL is really high)"
+    ],
+    [
+      "Addressing",
+      "7-bit device address, 8-bit register address"
+    ],
+    [
+      "Transfer",
+      "One data byte per read or write"
+    ],
+    [
+      "Lines",
+      "Open drain, 4.7 kΩ pull-ups to 3.3 V"
+    ],
+    [
+      "Supported",
+      "ACK check, repeated START, clock stretching"
+    ],
+    [
+      "Demo device",
+      "24LC02B EEPROM, address 0x50"
+    ]
+  ],
+  "top": "top_i2c",
+  "tb": "tb_i2c",
+  "common": [
+    "debounce.v",
+    "sevenseg.v"
+  ],
+  "rtl": [
+    "rtl/i2c_master.v"
+  ],
+  "tbFiles": [
+    "tb/eeprom_model.v",
+    "tb/tb_i2c.v"
+  ],
+  "fpga": [
+    "fpga/top_i2c.v"
+  ],
+  "xdc": "fpga/basys3.xdc",
+  "data": [],
+  "files": {
+    "rtl/i2c_master.v": "The I2C master: state machine, bit timing and open-drain controls",
+    "tb/eeprom_model.v": "Simulation model of the 24LC02B EEPROM",
+    "tb/tb_i2c.v": "Self-checking testbench with a bus monitor",
+    "fpga/top_i2c.v": "Board demo: write and read EEPROM bytes with switches and buttons",
+    "fpga/basys3.xdc": "Pin and clock constraints, with the I2C bus on Pmod JB"
+  },
+  "hardware": [
+    {
+      "item": "FPGA board",
+      "spec": "Digilent Basys 3, Artix-7 XC7A35T-1CPG236C",
+      "qty": 1,
+      "use": "Runs the design",
+      "need": "Required"
+    },
+    {
+      "item": "USB cable",
+      "spec": "USB-A to micro-USB, with data wires",
+      "qty": 1,
+      "use": "Power and programming",
+      "need": "Required"
+    },
+    {
+      "item": "I2C EEPROM",
+      "spec": "Microchip 24LC02B, 2 Kbit, DIP-8 package (24LC02B-I/P)",
+      "qty": 1,
+      "use": "The device the master talks to",
+      "need": "Required"
+    },
+    {
+      "item": "Resistor",
+      "spec": "4.7 kΩ, 1/4 W",
+      "qty": 2,
+      "use": "Pull-ups for SCL and SDA",
+      "need": "Required"
+    },
+    {
+      "item": "Capacitor",
+      "spec": "100 nF (0.1 µF) ceramic",
+      "qty": 1,
+      "use": "Supply decoupling, close to the EEPROM",
+      "need": "Required"
+    },
+    {
+      "item": "Breadboard",
+      "spec": "400 tie points, solderless",
+      "qty": 1,
+      "use": "Holds the EEPROM and resistors",
+      "need": "Required"
+    },
+    {
+      "item": "Jumper wire, male to male",
+      "spec": "About 15 to 20 cm",
+      "qty": 4,
+      "use": "Pmod JB to the breadboard",
+      "need": "Required"
+    },
+    {
+      "item": "Jumper wire, short",
+      "spec": "Male to male or solid-core wire",
+      "qty": 10,
+      "use": "Connections on the breadboard, with a few spare",
+      "need": "Required"
+    },
+    {
+      "item": "Logic analyser",
+      "spec": "8 channels, 24 MHz, USB",
+      "qty": 1,
+      "use": "See the real START, ACK and STOP on the wires",
+      "need": "Optional"
+    },
+    {
+      "item": "Computer",
+      "spec": "Windows or Linux, about 50 GB free for Vivado",
+      "qty": 1,
+      "use": "Simulation, synthesis and programming",
+      "need": "Required"
+    }
+  ],
+  "wiring": [
+    [
+      "Pmod JB pin 1 (SCL)",
+      "EEPROM pin 6 (SCL)"
+    ],
+    [
+      "Pmod JB pin 2 (SDA)",
+      "EEPROM pin 5 (SDA)"
+    ],
+    [
+      "Pmod JB pin 5 (GND)",
+      "EEPROM pin 4 (VSS) and the ground rail"
+    ],
+    [
+      "Pmod JB pin 6 (3.3 V)",
+      "EEPROM pin 8 (VCC) and the power rail"
+    ],
+    [
+      "4.7 kΩ resistor",
+      "Between SCL and 3.3 V"
+    ],
+    [
+      "4.7 kΩ resistor",
+      "Between SDA and 3.3 V"
+    ],
+    [
+      "EEPROM pins 1, 2, 3 (A0, A1, A2)",
+      "Ground rail (not used inside the 24LC02B)"
+    ],
+    [
+      "EEPROM pin 7 (WP)",
+      "Ground rail, so that writing is allowed"
+    ],
+    [
+      "100 nF capacitor",
+      "Between EEPROM pins 8 and 4"
+    ]
+  ],
+  "software": [
+    {
+      "name": "Icarus Verilog 11 or later, or the Playground on this site",
+      "use": "Run the testbench"
+    },
+    {
+      "name": "GTKWave",
+      "use": "Look at dump.vcd (the Playground has its own waveform view)"
+    },
+    {
+      "name": "AMD Vivado ML Standard (free)",
+      "use": "Synthesis, place and route, programming the board"
+    }
+  ],
+  "board": [
+    "Switch the board off and make the connections. Use only the 3.3 V pin of the Pmod: FPGA pins do not accept 5 V.",
+    "Build the bitstream, switch the board on and program it.",
+    "Press BTNC to reset.",
+    "Set the address on sw[15:8] and the data on sw[7:0]. The left two digits show the address.",
+    "Press BTNU to write.",
+    "Press BTND to read. The right two digits show the byte.",
+    "Change the address, write another value, then read both addresses again.",
+    "Switch the power off and on, program the board and read again. The data is still there.",
+    "If LED 15 is on, the EEPROM did not answer. Check the pull-ups, power, and that SCL and SDA are not swapped."
+  ],
+  "expected": "PASS: 892 checks, 0 errors",
+  "limits": "Simulated against the model in tb/eeprom_model.v and synthesized with Yosys for the Artix-7. Not tried with a real board or EEPROM, and no Vivado timing report was made. The simulation uses short bits (QUARTER = 10) to stay small. The master handles one byte per transfer, only one master on the bus, and has no timeout: if a device holds SCL low for ever, only a reset helps.",
+  "extend": [
+    "Read and write several bytes in one transfer.",
+    "Add a timeout that frees the bus.",
+    "Check for a second master (arbitration).",
+    "Read a temperature sensor such as the LM75 and show degrees on the display.",
+    "Run at 400 kHz and check the timing limits for fast mode."
+  ]
+}

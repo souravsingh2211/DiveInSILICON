@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import ActivityDay, Progress, User
+from pro import FREE_PREVIEW, PRO_MODULES, is_pro
 from routers.auth import current_user
 
 router = APIRouter(prefix="/api/progress")
@@ -50,6 +51,8 @@ def save_progress(item: str, d: StepsIn, u: User = Depends(current_user), db: Se
         raise HTTPException(status_code=422, detail="Step out of range")
 
     old = {s for (s,) in db.query(Progress.step).filter(Progress.user_id == u.id, Progress.item == item)}
+    if item.removeprefix("course:") in PRO_MODULES and any(s >= FREE_PREVIEW for s in set(steps) - old) and not is_pro(db, u.id):
+        raise HTTPException(status_code=402, detail="This module is part of Pro")
     db.query(Progress).filter(Progress.user_id == u.id, Progress.item == item).delete()
     db.add_all(Progress(user_id=u.id, item=item, step=s) for s in steps)
 

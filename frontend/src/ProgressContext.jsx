@@ -23,20 +23,24 @@ export function ProgressProvider({ children }) {
   const map = uid && data.uid === uid ? data.map : EMPTY
   const ready = !uid || data.uid === uid
   const ref = useRef(map)
-  useEffect(() => { ref.current = map }, [map])
+  const loaded = useRef(false)
+  useEffect(() => { ref.current = map; loaded.current = !!uid && data.uid === uid }, [map, uid, data.uid])
 
   useEffect(() => {
     if (!uid) return
-    let live = true
-    api('/progress')
+    let live = true, timer
+    const load = () => api('/progress')
       .then(m => { if (live) setData({ uid, map: m }) })
-      .catch(() => { if (live) setData({ uid, map: EMPTY }) })
-    return () => { live = false }
+      .catch(() => { if (live) timer = setTimeout(load, 10000) })
+    load()
+    return () => { live = false; clearTimeout(timer) }
   }, [uid])
 
   const steps = useCallback(key => map[key] || [], [map])
 
   const save = useCallback(async (key, next) => {
+    // A save replaces the whole list, so saving before the list has loaded would erase finished steps.
+    if (!loaded.current) throw new Error('Your saved progress has not loaded yet. Please try again in a moment.')
     const prev = ref.current[key] || []
     const put = v => setData(d => ({ ...d, map: { ...d.map, [key]: v } }))
     put(next)                                       // optimistic

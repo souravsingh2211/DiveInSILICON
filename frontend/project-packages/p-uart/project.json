@@ -1,0 +1,110 @@
+{
+ "overview": "A UART sends bytes over one wire with no clock line. Both sides agree on a speed, here 115,200 bits per second. The line rests at 1, a start bit of 0 announces a byte, then come 8 data bits with the lowest first, and a stop bit of 1.\n\nThe receiver runs 16 times faster than the bits. When the line falls, it waits 8 ticks to reach the middle of the start bit and then samples every 16 ticks, always in the middle of a bit. That is why small speed differences between the two sides do no harm. The input first passes through two flip-flops because it is not synchronous to our clock.\n\nOn the board every byte you type comes back, so you can test the whole chain from your computer.",
+ "spec": [
+  [
+   "Format",
+   "8 data bits, no parity, 1 stop bit"
+  ],
+  [
+   "Speed",
+   "115,200 baud from 100 MHz (DIV = 54, 0.47 % fast)"
+  ],
+  [
+   "Oversampling",
+   "16 times"
+  ],
+  [
+   "Errors found",
+   "Short noise pulses are ignored; a wrong stop bit sets frame_error"
+  ]
+ ],
+ "top": "top_uart",
+ "tb": "tb_uart",
+ "common": [
+  "sevenseg.v"
+ ],
+ "rtl": [
+  "rtl/baud_gen.v",
+  "rtl/uart_tx.v",
+  "rtl/uart_rx.v"
+ ],
+ "tbFiles": [
+  "tb/tb_uart.v"
+ ],
+ "fpga": [
+  "fpga/top_uart.v"
+ ],
+ "files": {
+  "rtl/baud_gen.v": "Divides the clock to 16 times the baud rate",
+  "rtl/uart_tx.v": "Transmitter",
+  "rtl/uart_rx.v": "Receiver with oversampling and error check",
+  "common/sevenseg.v": "Drives the four-digit display",
+  "tb/tb_uart.v": "Loopback, noise, bad stop bit and clock error tests",
+  "fpga/top_uart.v": "Echoes each byte and shows it on the display",
+  "sw/echo_test.py": "Sends 500 random bytes from the PC and checks the echo",
+  "fpga/basys3.xdc": "Pin locations and the 100 MHz clock constraint"
+ },
+ "hardware": [
+  {
+   "item": "FPGA board",
+   "spec": "Digilent Basys 3 (AMD Artix-7, XC7A35T-1CPG236C)",
+   "qty": 1,
+   "use": "Runs the design",
+   "need": "Required"
+  },
+  {
+   "item": "USB cable",
+   "spec": "USB-A to micro-USB, with data wires (not charge-only)",
+   "qty": 1,
+   "use": "Powers and programs the board, and carries the serial data",
+   "need": "Required"
+  },
+  {
+   "item": "Computer",
+   "spec": "64-bit Windows or Linux with room for a Vivado installation",
+   "qty": 1,
+   "use": "Simulation and building the bitstream",
+   "need": "Required"
+  }
+ ],
+ "software": [
+  {
+   "name": "Icarus Verilog 11 or later",
+   "use": "Runs the simulation on your computer (free)"
+  },
+  {
+   "name": "GTKWave",
+   "use": "Shows the waveform file dump.vcd (free)"
+  },
+  {
+   "name": "AMD Vivado, Standard edition",
+   "use": "Builds the FPGA bitstream and programs the board (free for this chip)"
+  },
+  {
+   "name": "Tera Term or PuTTY",
+   "use": "Serial terminal for typing bytes by hand (free)"
+  },
+  {
+   "name": "Python 3 with pyserial",
+   "use": "Runs the automatic echo test (free)"
+  }
+ ],
+ "board": [
+  "Open the unzipped folder in a terminal where Vivado is available and run `vivado -mode batch -source build.tcl`. This writes `build/top.bit`.",
+  "Connect the board with the USB cable, set jumper JP1 to JTAG and switch the board on.",
+  "In Vivado open Hardware Manager, choose Auto Connect, then Program Device with `build/top.bit`.",
+  "Find the serial port: Device Manager on Windows (COM number), or `ls /dev/ttyUSB*` on Linux.",
+  "Open a terminal at 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control. Every key you press should come back and its code should show on the display.",
+  "Close the terminal and run `python sw/echo_test.py COM5` with your own port."
+ ],
+ "expected": "PASS: 202 bytes received, 0 errors",
+ "limits": "The simulation and a trial synthesis with Yosys were run. The bitstream was not built in Vivado or tried on a real board here. There is no parity option and no FIFO, so echo works one byte at a time.",
+ "extend": [
+  "Add an optional parity bit.",
+  "Put the FIFO project between receiver and transmitter.",
+  "Make the baud rate selectable with switches."
+ ],
+ "wiring": [],
+ "xdc": "fpga/basys3.xdc",
+ "data": []
+}

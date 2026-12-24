@@ -6,6 +6,9 @@ import { api } from '../api'
 import { STAGES, COURSES } from '../courses.data'
 import { CATALOG } from '../catalog.data'
 import { MODULES, STEPS } from '../details.data'
+import { isLocked, PRO_COURSES } from '../billing'
+import PromoBanner from '../components/PromoBanner'
+import { Badges, DailyQuestion, GoalCard, LevelCard, WhatsNew, levelOf } from './DashboardExtras'
 import TopNav from '../TopNav'
 import './Courses.css'
 import './Catalog.css'
@@ -132,16 +135,27 @@ export default function Dashboard() {
   const finished = courses.filter(c => c.p === 100)
   const startedOther = others.filter(c => c.p > 0).sort((a, b) => (a.p === 100) - (b.p === 100) || b.p - a.p)
 
+  // a locked Pro course offers only its first module
+  const canOpen = x => !isLocked(x, user) || x.nextIdx === 0
+
   // "Continue": the item touched most recently if unfinished, else the furthest-along course, else the first course
   const last = activity?.last_item && all.find(x => x.key === activity.last_item)
-  const resume = (last && last.p < 100 && last) || activeCourses[0] || courses.find(c => c.p < 100)
+  const resume = [last, ...activeCourses].find(x => x && x.p < 100 && canOpen(x)) || courses.find(c => c.p < 100 && canOpen(c))
 
   // Suggestions: next course on the flow, a project and a question bank not started yet
-  const nextCourse = courses.find(c => c.p === 0 && c.id !== resume?.id)
+  const nextCourse = courses.find(c => c.p === 0 && c.id !== resume?.id && !isLocked(c, user))
   const levelOrder = { Beginner: 0, Intermediate: 1, Advanced: 2 }
   const nextProject = projects.filter(c => c.p === 0).sort((a, b) => levelOrder[a.tag] - levelOrder[b.tag])[0]
   const nextBank = bank.find(c => c.p === 0)
   const ideas = [nextCourse, nextProject, nextBank].filter(Boolean)
+
+  // Banners at the top: the most useful next thing first
+  const banners = [
+    !user?.pro && { id: 'pro', kicker: 'Pro', title: `${PRO_COURSES.length} advanced courses, one payment`, text: 'UVM, STA, physical design, DFT and more. Read the first module of each for free.', cta: 'See Pro', to: '/pro', tone: 'plum', icon: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z' },
+    { id: 'cards', kicker: 'Quick revision', title: 'Five minutes of flashcards', text: `${qDone} of ${qTotal} interview questions practised so far. Flip a few more.`, cta: 'Start flashcards', to: '/flashcards', tone: 'teal', icon: 'M7 7h13v13H7zM4 16V4h12' },
+    nextProject && { id: 'build', kicker: 'Build something', title: nextProject.title, text: `${nextProject.blurb} ${nextProject.meta[0]}.`, cta: 'Open project', to: nextProject.href, tone: 'blue', icon: CATALOG.projects.icon },
+  ].filter(Boolean)
+  const level = levelOf(all)
 
   const stages = STAGES.map((s, i) => {
     const cs = courses.filter(c => c.stage === s.id)
@@ -156,6 +170,8 @@ export default function Dashboard() {
     <div className="cr">
       <TopNav active="/dashboard" />
       <main className="dbx">
+        <PromoBanner slides={banners} label="Picked for you" />
+
         {/* hero */}
         <section className="dbx-hero dt-glass" data-tilt="subtle">
           <div className="dbx-hero-l">
@@ -190,6 +206,12 @@ export default function Dashboard() {
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">🛠️</span><b>{msDone}</b><small>project milestones</small></div>
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">🎓</span><b>{finished.length}</b><small>{finished.length === 1 ? 'certificate' : 'certificates'}</small></div>
         </section>
+
+        <div className="dx-three">
+          <DailyQuestion now={now} />
+          <LevelCard level={level} />
+          <GoalCard steps={weekSteps} />
+        </div>
 
         <div className="dbx-two">
           {/* activity */}
@@ -261,6 +283,8 @@ export default function Dashboard() {
           </section>
         )}
 
+        <Badges all={all} best={best} />
+
         {/* practice, projects, internships */}
         {ready && startedOther.length > 0 && (
           <section aria-labelledby="h-prac">
@@ -297,6 +321,8 @@ export default function Dashboard() {
             <p className="dbx-empty dt-glass">Finish every module of a course to earn its certificate. {activeCourses[0] ? <>You are closest with <b>{activeCourses[0].title}</b> ({activeCourses[0].p}%).</> : null}</p>
           )}
         </section>
+
+        <WhatsNew user={user} now={now} />
 
         {/* account */}
         <details className="dbx-acct dt-glass">

@@ -20,7 +20,7 @@ const titleOf = key => allItems.find(x => x.id === key)?.title || key
 
 // One searchable entry per lesson, question, milestone and checklist step.
 const DOCS = [
-  ...Object.entries(MODULES).flatMap(([cid, steps]) => steps.map(st => ({
+  ...Object.entries(MODULES).flatMap(([cid, steps]) => steps.filter(st => !st.locked).map(st => ({
     t: st.t, d: st.d, a: st.a, href: `/courses/${cid}`, from: COURSES.find(c => c.id === cid)?.title || cid,
   }))),
   ...Object.entries(STEPS).flatMap(([key, steps]) => steps.map(st => ({

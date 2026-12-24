@@ -1,0 +1,97 @@
+{
+ "overview": "When several blocks want the same bus or memory, an arbiter decides who goes first. The simplest rule is fixed priority: the lowest number always wins. Under heavy load the high numbers may wait for ever.\n\nRound robin fixes that. After a grant, the search starts just after the last winner. This design does it with a mask and two copies of the fixed-priority arbiter: one sees only the requests above the last winner, the other sees them all. If the first finds nobody, the second takes over.\n\nThe trick inside the fixed arbiter is `req & (~req + 1)`, which keeps only the lowest 1. It uses the carry chain, so it stays small and fast.",
+ "spec": [
+  [
+   "Requesters",
+   "N, 4 by default"
+  ],
+  [
+   "Grant",
+   "One-hot, same clock as the request"
+  ],
+  [
+   "Fairness",
+   "A steady request wins within N accepted grants"
+  ],
+  [
+   "Tests",
+   "400 clocks with all requesting, 5,000 random clocks"
+  ]
+ ],
+ "top": "top_arb",
+ "tb": "tb_rr_arbiter",
+ "common": [],
+ "rtl": [
+  "rtl/fixed_arbiter.v",
+  "rtl/rr_arbiter.v"
+ ],
+ "tbFiles": [
+  "tb/tb_rr_arbiter.v"
+ ],
+ "fpga": [
+  "fpga/top_arb.v"
+ ],
+ "files": {
+  "rtl/fixed_arbiter.v": "Fixed-priority arbiter",
+  "rtl/rr_arbiter.v": "Round-robin arbiter built from two fixed ones",
+  "tb/tb_rr_arbiter.v": "Compares with a loop model, checks fairness and waiting time",
+  "tb/rr_arbiter_sva.sv": "SystemVerilog assertions for commercial simulators and formal tools",
+  "fpga/top_arb.v": "Requests on switches, grants on LEDs",
+  "fpga/basys3.xdc": "Pin locations and the 100 MHz clock constraint"
+ },
+ "hardware": [
+  {
+   "item": "FPGA board",
+   "spec": "Digilent Basys 3 (AMD Artix-7, XC7A35T-1CPG236C)",
+   "qty": 1,
+   "use": "Runs the design",
+   "need": "Required"
+  },
+  {
+   "item": "USB cable",
+   "spec": "USB-A to micro-USB, with data wires (not charge-only)",
+   "qty": 1,
+   "use": "Powers and programs the board",
+   "need": "Required"
+  },
+  {
+   "item": "Computer",
+   "spec": "64-bit Windows or Linux with room for a Vivado installation",
+   "qty": 1,
+   "use": "Simulation and building the bitstream",
+   "need": "Required"
+  }
+ ],
+ "board": [
+  "Open the unzipped folder in a terminal where Vivado is available and run `vivado -mode batch -source build.tcl`. This writes `build/top.bit`.",
+  "Connect the board with the USB cable, set jumper JP1 to JTAG and switch the board on.",
+  "In Vivado open Hardware Manager, choose Auto Connect, then Program Device with `build/top.bit`.",
+  "Turn on switches 0 to 3: LEDs 0 to 3 light one after another, each requester getting a turn.",
+  "Turn some off: the grant skips them.",
+  "Turn on switch 15 for fixed priority: only the lowest requester is served. That is starvation."
+ ],
+ "expected": "PASS: 5400 checks, 0 errors",
+ "limits": "The Verilog simulation and a trial synthesis with Yosys were run. The assertion file was not run here because Icarus Verilog does not support it. The bitstream was not built in Vivado or tried on a real board.",
+ "extend": [
+  "Add weights, so one requester gets twice as many turns.",
+  "Hold the grant until a whole packet has passed.",
+  "Prove the assertions with a formal tool such as SymbiYosys."
+ ],
+ "wiring": [],
+ "xdc": "fpga/basys3.xdc",
+ "data": [],
+ "software": [
+  {
+   "name": "Icarus Verilog 11 or later",
+   "use": "Runs the simulation on your computer (free)"
+  },
+  {
+   "name": "GTKWave",
+   "use": "Shows the waveform file dump.vcd (free)"
+  },
+  {
+   "name": "AMD Vivado, Standard edition",
+   "use": "Builds the FPGA bitstream and programs the board (free for this chip)"
+  }
+ ]
+}

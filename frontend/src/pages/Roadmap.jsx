@@ -7,6 +7,7 @@ import { MODULES } from '../details.data'
 import { CATALOG } from '../catalog.data'
 import TopNav from '../TopNav'
 import './Courses.css'
+import './Pro.css'
 import './Roadmap.css'
 
 const PATHS = [
@@ -116,7 +117,7 @@ export default function Roadmap() {
                         <div className="rm-course-head">
                           <div className="rm-course-number">{phaseIndex + 1}.{courseIndex + 1}</div>
                           <div className="rm-course-copy">
-                            <div className="rm-course-meta"><span>Stage {stageIndex + 1}</span><span>{course.level}</span><span>{modules.length} topics</span></div>
+                            <div className="rm-course-meta"><span>Stage {stageIndex + 1}</span><span>{course.level}</span><span>{modules.length} topics</span>{course.pro && <span>Pro</span>}</div>
                             <h3>{course.title}</h3>
                             <p>{course.blurb}</p>
                           </div>

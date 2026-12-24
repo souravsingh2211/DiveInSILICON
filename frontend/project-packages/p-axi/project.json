@@ -1,0 +1,140 @@
+{
+  "overview": "AXI4-Lite is the simple version of the bus that connects the blocks inside many chips. It has five independent channels: write address, write data, write response, read address and read data. On each channel the sender raises **valid**, the receiver raises **ready**, and the transfer happens on the clock edge where both are high.\n\nThe design is a slave with four 32-bit registers and a read-only ID register. The write address and the write data can arrive in any order, so the slave stores each one until it has both. A write to the ID register or an access to an unused address gets an error response (SLVERR). Responses stay stable until the master takes them.\n\nThere are two testbenches. The plain Verilog one runs anywhere, also in the Playground: it has a small bus master with random delays, a register model and protocol checks. The **UVM environment** is the professional version: sequences, driver, monitor, scoreboard, functional coverage and protocol assertions, split into files the way a verification team does it.\n\nThis project is about verification, so you need no hardware. The Basys 3 demo is an extra that lets you read and write the registers by hand.",
+  "spec": [
+    [
+      "Bus",
+      "AXI4-Lite, 32-bit data, 8-bit address"
+    ],
+    [
+      "Registers",
+      "4 read-write at 0x00 to 0x0C, 1 read-only ID at 0x10"
+    ],
+    [
+      "Byte strobes",
+      "Supported"
+    ],
+    [
+      "Error response",
+      "SLVERR for a write to the ID register and for unused addresses"
+    ],
+    [
+      "Read speed",
+      "One read per clock"
+    ],
+    [
+      "Write speed",
+      "One write every two clocks"
+    ],
+    [
+      "Clock",
+      "100 MHz on the board"
+    ],
+    [
+      "Reset",
+      "Synchronous, active low"
+    ]
+  ],
+  "top": "top_axi",
+  "tb": "tb_axi_lite",
+  "common": [
+    "debounce.v",
+    "sevenseg.v"
+  ],
+  "rtl": [
+    "rtl/axi_lite_slave.v"
+  ],
+  "tbFiles": [
+    "tb/tb_axi_lite.v"
+  ],
+  "fpga": [
+    "fpga/axi_lite_master.v",
+    "fpga/top_axi.v"
+  ],
+  "xdc": "fpga/basys3.xdc",
+  "data": [],
+  "files": {
+    "rtl/axi_lite_slave.v": "The slave: registers, write channels and read channels",
+    "tb/tb_axi_lite.v": "Verilog testbench with bus master, register model and protocol checks",
+    "uvm/axil_if.sv": "Interface with clocking blocks and protocol assertions",
+    "uvm/axil_pkg.sv": "Package that includes all classes in the right order",
+    "uvm/axil_item.svh": "One bus transfer with its random constraints",
+    "uvm/axil_sequences.svh": "Random, strobe, error and back-to-back sequences",
+    "uvm/axil_driver.svh": "Turns items into bus signals",
+    "uvm/axil_monitor.svh": "Watches the bus and reports every finished transfer",
+    "uvm/axil_agent.svh": "Groups sequencer, driver and monitor",
+    "uvm/axil_scoreboard.svh": "Register model that predicts every response and read value",
+    "uvm/axil_coverage.svh": "Functional coverage: registers, strobes, channel order, waiting, errors",
+    "uvm/axil_env.svh": "Connects agent, scoreboard and coverage",
+    "uvm/axil_tests.svh": "Base test, random test, strobe test and full test",
+    "uvm/tb_top.sv": "Clock, reset, slave and start of the UVM test",
+    "uvm/files.f": "File list with the commands for Questa and VCS",
+    "fpga/axi_lite_master.v": "Small master that does one transfer at a time",
+    "fpga/top_axi.v": "Basys 3 top: buttons start transfers, display shows the result",
+    "fpga/basys3.xdc": "Pin and clock constraints for the Basys 3"
+  },
+  "hardware": [
+    {
+      "item": "Computer",
+      "spec": "Any computer with a browser. No hardware is needed for simulation",
+      "qty": 1,
+      "use": "Runs the simulation and, for the board, Vivado",
+      "need": "Required"
+    },
+    {
+      "item": "Digilent Basys 3 FPGA board",
+      "spec": "Artix-7 XC7A35T-1CPG236C, 100 MHz clock, 16 switches, 16 LEDs, 5 buttons, 4-digit display",
+      "qty": 1,
+      "use": "Lets you read and write the registers by hand",
+      "need": "Optional"
+    },
+    {
+      "item": "USB-A to micro-USB cable",
+      "spec": "Data cable, not charge-only",
+      "qty": 1,
+      "use": "Powers and programs the board",
+      "need": "Optional"
+    }
+  ],
+  "wiring": [],
+  "software": [
+    {
+      "name": "DiveInSILICON Playground",
+      "use": "Runs the simulation in the browser, nothing to install"
+    },
+    {
+      "name": "Icarus Verilog 11 or newer",
+      "use": "Runs the same simulation on your computer"
+    },
+    {
+      "name": "GTKWave",
+      "use": "Shows dump.vcd as waveforms (optional)"
+    },
+    {
+      "name": "A simulator with UVM and coverage (Questa, VCS or Xcelium)",
+      "use": "Runs the UVM environment. EDA Playground gives access to such simulators in the browser after you register"
+    },
+    {
+      "name": "AMD Vivado, free edition",
+      "use": "Builds the bitstream for the optional board demo"
+    }
+  ],
+  "board": [
+    "Connect the Basys 3 with the micro-USB cable and switch it on.",
+    "Build the bitstream with the included script and program the board.",
+    "Press the right and left buttons to choose a register. The leftmost digit shows its number.",
+    "Set a value on switches 11 to 0 and press the up button to write it.",
+    "Press the down button to read it back. The three right digits show the value.",
+    "Choose number 4 to read the ID: the digits show 001. Choose number 5, which does not exist: LED 1 lights up, that is the error response.",
+    "Press the centre button to reset."
+  ],
+  "expected": "PASS: 3226 checks, 0 errors",
+  "limits": "The Verilog testbench was run and passes. The UVM environment was written with care but was not compiled or run here, because it needs a UVM simulator; expect that you may have to fix small things in your tool. Its driver sends one transfer at a time, so reads and writes at the same moment are tested only by the Verilog testbench. The board demo was synthesized with Yosys, but not built in Vivado or tried on a real board. The slave ignores address bits 1 and 0 and has no AWPROT and ARPROT inputs.",
+  "extend": [
+    "Run reads and writes in parallel in the UVM driver",
+    "Replace the simple model with a UVM register model (uvm_reg)",
+    "Add a sequence that applies reset in the middle of the traffic",
+    "Reach 100 % functional coverage and explain every hole",
+    "Add a second slave and an address decoder",
+    "Connect the slave to a processor in a Zynq or MicroBlaze design"
+  ]
+}

@@ -187,6 +187,16 @@ h1{font:800 clamp(38px,5.2vw,68px)/1.02 var(--D);letter-spacing:-.02em}
 @media (max-width:560px){.hm8-feats{grid-template-columns:1fr}.hm8-a1{right:6%}.hm8-b{max-width:180px}}
 @media (prefers-reduced-motion:reduce){.hm8-av,.hm8-b{animation:none}.hm8-w{transition:none}}
 }
+/* cards that are links, and the clickable questions for Sili */
+.hm a:is(.hm-cc,.hm6-i){color:var(--ink);text-decoration:none}
+.hm .hm6-i{display:block}
+.hm button.hm8-b{z-index:1;border:0;text-align:left;cursor:pointer}
+.hm button.hm8-b:hover{box-shadow:0 0 0 2px var(--blue),0 12px 30px rgba(30,60,140,.18)}
+.hm button.hm-pill{cursor:pointer}
+.hm .hm7-view{touch-action:pan-y}
+.hm .hm-hint-touch{display:none}
+@media (hover:none){.hm .hm-hint-mouse{display:none}.hm .hm-hint-touch{display:block}}
+@media (max-width:480px){.hm nav{padding:18px 20px;gap:10px}.hm .hm-logo{font-size:17px}.hm .hm-navr{gap:6px}.hm nav .hm-pill{height:42px;padding:0 14px}.hm .hm-navr .hm-tgl:first-child{display:none}.hm .hm-hero{padding-inline:20px}}
 @keyframes hm8-float{50%{transform:translateY(-9px)}}
 :root[data-theme="dark"] .hm{--ink:#e8eefc;--bg:#0a0f1d;--blue:#7d9bff}
 :root[data-theme="dark"] .hm{background-color:#0a0f1d;background-image:radial-gradient(700px 500px at 75% 45%,rgba(80,110,255,.28),transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(40,140,200,.22),transparent 70%)}
@@ -210,3 +220,18 @@ h1{font:800 clamp(38px,5.2vw,68px)/1.02 var(--D);letter-spacing:-.02em}
 :root[data-theme="dark"] .hm8-f{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
 :root[data-theme="dark"] .hm8-fi{background:rgba(255,255,255,.1)}
 :root[data-theme="dark"] .hm8-av{border-color:rgba(255,255,255,.7)}
+
+/* hero facts, course thumbnails, sticky nav */
+.hm .hm-facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding:0;list-style:none;font-size:14px}
+.hm .hm-facts b{font:800 20px var(--D);margin-right:3px}
+.hm .hm-facts+.hm-hint{margin-top:22px}
+.hm .hm-cthumb{position:relative;aspect-ratio:16/9;overflow:hidden}
+.hm .hm-cthumb svg{position:absolute}
+.hm .hm-cthumb img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--thumbnail-palette,none);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hm .hm-cc:hover .hm-cthumb img{transform:scale(1.05)}
+.hm .hm-cbody h3{font:800 21px/1.15 var(--D);letter-spacing:-.01em;margin-bottom:8px}
+.hm,.cr{overflow-x:clip}
+.hm nav,.cr .cr-nav{position:sticky;top:0;z-index:50;padding-block:14px}
+.hm nav:before,.cr .cr-nav:before{content:"";position:absolute;z-index:-1;inset:0 -100vw;background:rgba(243,246,251,.985);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-theme="dark"] :is(.hm nav,.cr .cr-nav):before{background:rgba(10,15,29,.985)}
+.hm .hm6-cols [id]{scroll-margin-top:90px}

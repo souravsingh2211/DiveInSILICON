@@ -1,0 +1,134 @@
+{
+  "overview": "A FIR filter makes each output from the last few inputs. Every input is multiplied by a fixed coefficient and all products are added. This one is a **low-pass** filter with 16 taps: slow changes pass, fast changes are removed.\n\nA Python model comes first. It calculates the coefficients (windowed sinc), makes a test signal and writes the exact integer results the hardware must give. The testbench then compares every output of the RTL with that file, bit by bit.\n\nThe numbers are fixed point. Inputs, outputs and coefficients are 16 bits in **Q1.15** format: one sign bit and 15 fraction bits. The full products and sums are kept until the end, where the result is rounded once and clipped if it does not fit.\n\nThe design is a pipeline. The delay line, multipliers, four adder levels and the rounding step each have a register, so each clock only has a short piece of work. A new sample can enter on every clock, and its result comes out 7 clocks later.",
+  "spec": [
+    [
+      "Clock",
+      "100 MHz target"
+    ],
+    [
+      "Throughput",
+      "1 sample per clock"
+    ],
+    [
+      "Latency",
+      "7 clocks"
+    ],
+    [
+      "Taps",
+      "16, symmetric"
+    ],
+    [
+      "Data and coefficients",
+      "16-bit signed, Q1.15"
+    ],
+    [
+      "Internal width",
+      "36-bit sum, so it cannot overflow"
+    ],
+    [
+      "Cutoff",
+      "0.10 of the sample rate (4.8 kHz at 48 kHz)"
+    ],
+    [
+      "Rounding",
+      "Round half up, then saturate"
+    ]
+  ],
+  "top": "top_fir",
+  "tb": "tb_fir16",
+  "common": [
+    "sevenseg.v"
+  ],
+  "rtl": [
+    "rtl/fir16.v"
+  ],
+  "tbFiles": [
+    "tb/tb_fir16.v"
+  ],
+  "fpga": [
+    "fpga/top_fir.v"
+  ],
+  "xdc": "fpga/basys3.xdc",
+  "data": [
+    "rtl/fir_coeffs.vh",
+    "data/input.hex",
+    "data/golden.hex"
+  ],
+  "files": {
+    "rtl/fir16.v": "The pipelined filter",
+    "rtl/fir_coeffs.vh": "Coefficients, written by the Python model and included by fir16.v",
+    "model/fir_model.py": "Designs the filter and writes the coefficients, test input and expected output",
+    "data/input.hex": "256 test samples: two tones, a step, overflow cases and noise",
+    "data/golden.hex": "The exact outputs the hardware must give",
+    "tb/tb_fir16.v": "Self-checking testbench, with and without gaps between samples",
+    "fpga/top_fir.v": "Board self-test with pass and fail LEDs",
+    "fpga/basys3.xdc": "Pin and clock constraints for the Basys 3"
+  },
+  "hardware": [
+    {
+      "item": "FPGA board",
+      "spec": "Digilent Basys 3, Artix-7 XC7A35T-1CPG236C",
+      "qty": 1,
+      "use": "Runs the design",
+      "need": "Required"
+    },
+    {
+      "item": "USB cable",
+      "spec": "USB-A to micro-USB, with data wires",
+      "qty": 1,
+      "use": "Power and programming",
+      "need": "Required"
+    },
+    {
+      "item": "Computer",
+      "spec": "Windows or Linux, about 50 GB free for Vivado",
+      "qty": 1,
+      "use": "Simulation, synthesis and programming",
+      "need": "Required"
+    },
+    {
+      "item": "Audio ADC and DAC module",
+      "spec": "Digilent Pmod I2S2",
+      "qty": 1,
+      "use": "Only if you extend the project to filter real sound",
+      "need": "Optional"
+    }
+  ],
+  "wiring": [],
+  "software": [
+    {
+      "name": "Python 3.8 or later",
+      "use": "Run model/fir_model.py (no extra packages)"
+    },
+    {
+      "name": "Icarus Verilog 11 or later, or the Playground on this site",
+      "use": "Run the testbench"
+    },
+    {
+      "name": "GTKWave",
+      "use": "Look at dump.vcd (the Playground has its own waveform view)"
+    },
+    {
+      "name": "AMD Vivado ML Standard (free)",
+      "use": "Synthesis, place and route, programming the board"
+    }
+  ],
+  "board": [
+    "Run python model/fir_model.py if you changed the filter. The generated files are already in the package.",
+    "Build the bitstream and program the board. The test starts by itself.",
+    "LED 15 (finished) and LED 0 (passed) must be on. LED 1 means that an output was wrong.",
+    "Choose a sample number from 0 to 255 on sw[7:0]. The display shows the filter output in hex.",
+    "Turn sw[15] on to see the input for the same sample.",
+    "Compare a few values with data/golden.hex. Line 1 is sample 0.",
+    "Press BTNC to run the test again."
+  ],
+  "expected": "PASS: 512 samples match the model, 0 errors",
+  "limits": "Simulated in Icarus Verilog against the Python model and synthesized with Yosys for the Artix-7. Not tried on a real board, and the 100 MHz target has not been checked with a Vivado timing report. The largest difference between the integer model and floating point is about 2.2 steps of the 16-bit output in the test signal. The coefficients are fixed when the design is built, and the board demo uses stored samples, not live audio.",
+  "extend": [
+    "Use the symmetry: add pairs of samples first and use 8 multipliers instead of 16.",
+    "Design a high-pass or band-pass filter in the Python model.",
+    "Plot the frequency response of the integer coefficients.",
+    "Load new coefficients while the design runs.",
+    "Filter live sound with a Pmod I2S2."
+  ]
+}

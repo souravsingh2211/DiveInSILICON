@@ -1,0 +1,21 @@
+// Blocks of the simplified chip in the 3D explorer. rect = [x, z, width, depth] on a 10 x 10 die.
+export const CHIP_BLOCKS = [
+  { id: 'cpu', name: 'CPU cores', rect: [-4.4, -4.4, 4.8, 4.6], color: '#5b7cff', art: 'logic',
+    text: 'Four identical cores run your programs. Each one is a pipeline: it fetches, decodes and executes instructions, with a new one starting almost every clock cycle.', job: 'RTL design engineer', to: '/courses/advanced-rtl', course: 'Advanced RTL Design' },
+  { id: 'ai', name: 'AI accelerator', rect: [0.7, -4.4, 3.7, 3.8], color: '#a06bff', art: 'array',
+    text: 'A grid of small multiply-and-add units that all work at the same time. Repeating one simple cell many times is what makes neural networks run fast.', job: 'RTL and synthesis engineer', to: '/courses/synthesis', course: 'Logic Synthesis and Constraints' },
+  { id: 'cache', name: 'Cache memory', rect: [-4.4, 0.5, 4.8, 1.8], color: '#2fb8c9', art: 'sram',
+    text: 'Fast memory next to the cores, built from SRAM cells. A standard cell stores one bit in six transistors, so memory often covers a large part of a die.', job: 'Memory design engineer', to: '/courses/cmos-basics', course: 'Semiconductor Devices and CMOS Basics' },
+  { id: 'bus', name: 'Interconnect', rect: [0.7, -0.3, 3.7, 0.8], color: '#4aa8ff', art: 'bus',
+    text: 'The roads of the chip. It carries requests and data between every block using a shared protocol such as AXI. Bugs here can freeze the whole chip, so it is verified heavily.', job: 'Verification engineer', to: '/courses/sv-verification', course: 'SystemVerilog for Verification' },
+  { id: 'analog', name: 'Analog and sensors', rect: [0.7, 0.8, 1.7, 1.5], color: '#ff9f5a', art: 'analog',
+    text: 'Turns real-world voltages into numbers and back. These transistors are drawn large and placed by hand, because matching matters more than size.', job: 'Analog design engineer', to: '/courses/analog-ic', course: 'Analog IC Design Basics' },
+  { id: 'pll', name: 'Clock generator', rect: [2.7, 0.8, 1.7, 1.5], color: '#ffd166', art: 'coil',
+    text: 'A phase-locked loop makes the fast clock that every flip-flop follows. Signals must arrive between clock edges, and timing analysis checks that every path does.', job: 'Timing engineer', to: '/courses/sta', course: 'Static Timing Analysis' },
+  { id: 'power', name: 'Power management', rect: [-4.4, 2.6, 1.8, 1.8], color: '#ff6f7d', art: 'bars',
+    text: 'Decides which blocks get power and at what voltage. Switching off idle blocks is a big reason a phone lasts a whole day.', job: 'Low-power design engineer', to: '/courses/low-power', course: 'Low Power Design Techniques' },
+  { id: 'test', name: 'Test logic', rect: [-2.3, 2.6, 2.7, 1.8], color: '#6fdc8c', art: 'chain',
+    text: 'Scan chains let a tester reach the flip-flops inside each manufactured chip and find defects. On a real chip this logic is spread through every block; here it has its own area so you can see it.', job: 'DFT engineer', to: '/courses/dft', course: 'DFT and Scan Design' },
+  { id: 'io', name: 'I/O and memory interface', rect: [0.7, 2.6, 3.7, 1.8], color: '#c0cbe8', art: 'pads',
+    text: 'Strong drivers that push signals off the chip to memory, the display and USB. They sit at the edge, close to the wires that leave the die.', job: 'Physical design engineer', to: '/courses/pd-flow', course: 'Physical Design Flow' },
+]

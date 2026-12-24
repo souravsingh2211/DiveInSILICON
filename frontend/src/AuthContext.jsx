@@ -11,7 +11,22 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!getToken()) return
-    api('/auth/me').then(setUser).catch(() => clearToken()).finally(() => setLoading(false))
+    let live = true, timer
+    // Only a 401 means the token is bad. If the server is down, keep it and try again.
+    const check = () => {
+      const token = getToken()
+      if (!token) return
+      api('/auth/me')
+        .then(u => { if (live && getToken() === token) setUser(u) })
+        .catch(e => {
+          if (!live || getToken() !== token) return
+          if (e.status === 401) clearToken()
+          else timer = setTimeout(check, 10000)
+        })
+        .finally(() => { if (live) setLoading(false) })
+    }
+    check()
+    return () => { live = false; clearTimeout(timer) }
   }, [])
 
   const finish = (data, remember = true) => { setToken(data.access_token, remember); setUser(data.user); return data.user }
@@ -28,6 +43,9 @@ export function AuthProvider({ children }) {
     return finish(await api(`/auth/${provider}`, { method: 'POST', body }))
   }
 
+  // reload the account, e.g. after a payment
+  const refreshUser = async () => { const u = await api('/auth/me'); setUser(u); return u }
+
   const logout = () => { clearToken(); setUser(null) }
 
   const updateProfile = async ({ name }) => { const u = await api('/auth/me', { method: 'PATCH', body: { name } }); setUser(u); return u }
@@ -35,5 +53,5 @@ export function AuthProvider({ children }) {
   const changePassword = ({ current_password, new_password }) =>
     api('/auth/password', { method: 'POST', body: { current_password, new_password } })
 
-  return <Ctx.Provider value={{ user, loading, login, signup, socialLogin, logout, updateProfile, changePassword }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ user, loading, login, signup, socialLogin, logout, refreshUser, updateProfile, changePassword }}>{children}</Ctx.Provider>
 }

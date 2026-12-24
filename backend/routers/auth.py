@@ -1,13 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 import re
 
 import jwt
 
 from database import get_db
 from models import User
+from pro import is_pro
 from security import hash_password, verify_password, make_token, SECRET
 from ratelimit import client_ip, login_by_email, login_by_ip, password_by_user, signup_by_ip
 
@@ -44,6 +45,7 @@ def public_user(u: User):
         "name": u.name,
         "email": u.email,
         "has_password": bool(u.password_hash),
+        "pro": is_pro(object_session(u), u.id),
     }
 
 

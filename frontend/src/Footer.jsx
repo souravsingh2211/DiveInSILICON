@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { STAGES, COURSES } from './courses.data'
+import { useAuth } from './AuthContext'
 import { startScene } from './footerScene'
 import './Footer.css'
 
@@ -9,6 +10,8 @@ import './Footer.css'
  */
 export default function Footer({ onStart, onCourses, onLogin, onHome, onNavigate }) {
   const root = useRef(null), cv = useRef(null), word = useRef(null)
+  const { user } = useAuth()
+  const to = path => ({ href: path, onClick: e => go(onNavigate && (() => onNavigate(path)), e) })
   const go = (cb, e) => { if (cb) { e.preventDefault(); cb() } }
 
   // animated background
@@ -63,30 +66,35 @@ export default function Footer({ onStart, onCourses, onLogin, onHome, onNavigate
           <ul className="ft-list">
             <li><a href="/" onClick={e => go(onHome, e)}>Home</a></li>
             <li><a href="/courses" onClick={e => go(onCourses, e)}>Courses</a></li>
+            <li><a {...to('/roadmap')}>Roadmap</a></li>
             <li><a href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Interview prep</a></li>
+            <li><a {...to('/flashcards')}>Flashcards</a></li>
+            <li><a {...to('/pro')}>Pro</a></li>
             <li><a href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>Projects</a></li>
             <li><a href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Internships</a></li>
             <li><a href="/playground" onClick={e => go(onNavigate && (() => onNavigate('/playground')), e)}>Verilog Playground</a></li>
-            <li><a href="/login" onClick={e => go(onLogin, e)}>Log in</a></li>
-            <li><a href="/signup" onClick={e => go(onStart, e)}>Sign up</a></li>
+            {user ? <li><a {...to('/dashboard')}>Dashboard</a></li> : <>
+              <li><a href="/login" onClick={e => go(onLogin, e)}>Log in</a></li>
+              <li><a href="/signup" onClick={e => go(onStart, e)}>Sign up</a></li>
+            </>}
           </ul>
         </div>
 
         <div role="navigation" aria-label="Support">
           <h3 className="ft-ct">Support</h3>
           <ul className="ft-list">
-            <li><a href="#help">Help centre</a></li>
-            <li><a href="#contact">Contact us</a></li>
-            <li><a href="#privacy">Privacy notice</a></li>
-            <li><a href="#terms">Terms of use</a></li>
-            <li><a href="#feedback">Send feedback</a></li>
+            <li><a {...to('/help')}>Help centre</a></li>
+            <li><a {...to('/contact')}>Contact us</a></li>
+            <li><a {...to('/privacy')}>Privacy notice</a></li>
+            <li><a {...to('/terms')}>Terms of use</a></li>
+            <li><a {...to('/contact?topic=feedback')}>Send feedback</a></li>
           </ul>
         </div>
 
         <div className="ft-stages" role="navigation" aria-label="Learning stages">
           <h3 className="ft-ct">Learning stages</h3>
           <ul className="ft-list">
-            {STAGES.map(s => <li key={s.id}><a href="/courses" onClick={e => go(onCourses, e)}>{s.label}</a></li>)}
+            {STAGES.map(s => <li key={s.id}><a {...to(`/courses?stage=${s.id}`)}>{s.label}</a></li>)}
           </ul>
         </div>
       </div>

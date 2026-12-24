@@ -1,0 +1,111 @@
+{
+  "overview": "A FIFO (first in, first out) is a small queue in hardware. A block that makes data in bursts writes into it, and a block that uses data at its own speed reads from it. Both sides here use the same clock.\n\nThe memory is an array of registers with a write pointer and a read pointer. Each pointer has **one bit more** than the address needs. When the pointers are equal the FIFO is empty; when they differ by exactly the depth it is full. The difference between them is also the number of stored words.\n\nReading is *first-word fall-through*: the oldest word is already on `rd_data` while `empty` is 0, and `rd_en` removes it. A write while full or a read while empty is ignored, so the stored data stays correct. When the FIFO is full, a write is refused even if a read happens in the same clock.",
+  "spec": [
+    [
+      "Clock",
+      "100 MHz, one clock for both sides"
+    ],
+    [
+      "Reset",
+      "Synchronous, active high"
+    ],
+    [
+      "Width",
+      "WIDTH parameter, 8 bits by default"
+    ],
+    [
+      "Depth",
+      "2^AW words, 16 by default"
+    ],
+    [
+      "Read latency",
+      "0 clocks (first-word fall-through)"
+    ],
+    [
+      "Flags",
+      "full, empty, almost_full, count"
+    ]
+  ],
+  "top": "top_fifo",
+  "tb": "tb_fifo",
+  "common": [
+    "debounce.v",
+    "sevenseg.v"
+  ],
+  "rtl": [
+    "rtl/sync_fifo.v"
+  ],
+  "tbFiles": [
+    "tb/tb_fifo.v"
+  ],
+  "fpga": [
+    "fpga/top_fifo.v"
+  ],
+  "xdc": "fpga/basys3.xdc",
+  "data": [],
+  "files": {
+    "rtl/sync_fifo.v": "The FIFO: memory, pointers and flags",
+    "tb/tb_fifo.v": "Self-checking testbench for Icarus, with a queue as reference model",
+    "tb/tb_fifo_class.sv": "Class-based testbench with constrained random data, coverage and assertions, for commercial simulators",
+    "fpga/top_fifo.v": "Board demo: push and pop words with buttons",
+    "fpga/basys3.xdc": "Pin and clock constraints for the Basys 3"
+  },
+  "hardware": [
+    {
+      "item": "FPGA board",
+      "spec": "Digilent Basys 3, Artix-7 XC7A35T-1CPG236C",
+      "qty": 1,
+      "use": "Runs the design",
+      "need": "Required"
+    },
+    {
+      "item": "USB cable",
+      "spec": "USB-A to micro-USB, with data wires",
+      "qty": 1,
+      "use": "Power and programming",
+      "need": "Required"
+    },
+    {
+      "item": "Computer",
+      "spec": "Windows or Linux, about 50 GB free for Vivado",
+      "qty": 1,
+      "use": "Simulation, synthesis and programming",
+      "need": "Required"
+    }
+  ],
+  "wiring": [],
+  "software": [
+    {
+      "name": "Icarus Verilog 11 or later, or the Playground on this site",
+      "use": "Run the testbench"
+    },
+    {
+      "name": "GTKWave",
+      "use": "Look at dump.vcd (the Playground has its own waveform view)"
+    },
+    {
+      "name": "AMD Vivado ML Standard (free)",
+      "use": "Synthesis, place and route, programming the board"
+    },
+    {
+      "name": "A simulator with full SystemVerilog support, for example Questa, or EDA Playground in the browser",
+      "use": "Only for tb_fifo_class.sv"
+    }
+  ],
+  "board": [
+    "Build the bitstream and program the board.",
+    "Press BTNC. LED 15 (empty) is on and the right two digits are off.",
+    "Set a value on sw[7:0]. The left two digits show it.",
+    "Press BTNU to push the value. LEDs 4:0 count up and the right two digits show the oldest word.",
+    "Push a few different values, then press BTND several times. The words come out in the order you pushed them.",
+    "Push 16 words. LED 13 (almost full) comes on at 14 words and LED 14 (full) at 16. More pushes change nothing."
+  ],
+  "expected": "PASS: 6021 cycles checked, 0 errors",
+  "limits": "Simulated in Icarus Verilog and synthesized with Yosys for the Artix-7. Not tried on a real board, and no Vivado timing report was made. tb_fifo_class.sv has not been run, because Icarus does not support covergroups and most assertions. Both sides share one clock; this design is not safe between two clock domains.",
+  "extend": [
+    "Add an almost_empty flag and test it.",
+    "Allow a write while full when a read happens in the same clock, and update the model.",
+    "Use a registered read so that a large FIFO fits in block RAM.",
+    "Build an asynchronous FIFO with Gray-code pointers."
+  ]
+}

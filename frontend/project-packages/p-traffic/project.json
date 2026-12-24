@@ -1,0 +1,179 @@
+{
+ "overview": "A crossing of two roads, north-south and east-west, with a button for people who want to cross. The controller is a finite state machine with six states.\n\nBoth roads are red for one second between greens, which clears the crossing. If somebody pressed the button, the walk state comes right after that all-red second, and then the other road gets its turn. The request is stored, so a short press is never lost.\n\nThe outputs depend only on the state (a Moore machine). The state timer moves on a slow `tick`, so the same design runs fast in simulation and at one step per second on the board.",
+ "spec": [
+  [
+   "States",
+   "NS green, NS yellow, EW green, EW yellow, all red, walk"
+  ],
+  [
+   "Times",
+   "8 s green, 3 s yellow, 1 s all red, 5 s walk (parameters)"
+  ],
+  [
+   "Reset",
+   "Synchronous, starts in all red"
+  ],
+  [
+   "Light code",
+   "3 bits: red, yellow, green"
+  ]
+ ],
+ "top": "top_traffic",
+ "tb": "tb_traffic_light",
+ "common": [
+  "debounce.v"
+ ],
+ "rtl": [
+  "rtl/traffic_light.v"
+ ],
+ "tbFiles": [
+  "tb/tb_traffic_light.v"
+ ],
+ "fpga": [
+  "fpga/top_traffic.v"
+ ],
+ "files": {
+  "rtl/traffic_light.v": "The state machine and its timer",
+  "common/debounce.v": "Cleans the push buttons",
+  "tb/tb_traffic_light.v": "Checks order, length, safety and pedestrian service",
+  "fpga/top_traffic.v": "Makes the 1 Hz tick and connects LEDs and buttons",
+  "fpga/basys3.xdc": "Pin locations and the 100 MHz clock constraint"
+ },
+ "hardware": [
+  {
+   "item": "FPGA board",
+   "spec": "Digilent Basys 3 (AMD Artix-7, XC7A35T-1CPG236C)",
+   "qty": 1,
+   "use": "Runs the design",
+   "need": "Required"
+  },
+  {
+   "item": "USB cable",
+   "spec": "USB-A to micro-USB, with data wires (not charge-only)",
+   "qty": 1,
+   "use": "Powers and programs the board",
+   "need": "Required"
+  },
+  {
+   "item": "Computer",
+   "spec": "64-bit Windows or Linux with room for a Vivado installation",
+   "qty": 1,
+   "use": "Simulation and building the bitstream",
+   "need": "Required"
+  },
+  {
+   "item": "Red LED",
+   "spec": "5 mm, through-hole",
+   "qty": 2,
+   "use": "Stop lights",
+   "need": "Optional"
+  },
+  {
+   "item": "Yellow LED",
+   "spec": "5 mm, through-hole",
+   "qty": 2,
+   "use": "Slow lights",
+   "need": "Optional"
+  },
+  {
+   "item": "Green LED",
+   "spec": "5 mm, through-hole",
+   "qty": 2,
+   "use": "Go lights",
+   "need": "Optional"
+  },
+  {
+   "item": "White or blue LED",
+   "spec": "5 mm, through-hole",
+   "qty": 1,
+   "use": "Walk light (dim at 3.3 V)",
+   "need": "Optional"
+  },
+  {
+   "item": "Resistor",
+   "spec": "330 ohm, 1/4 W",
+   "qty": 7,
+   "use": "One in series with each LED to limit its current",
+   "need": "Optional"
+  },
+  {
+   "item": "Breadboard",
+   "spec": "400 points or larger",
+   "qty": 1,
+   "use": "Holds the LEDs",
+   "need": "Optional"
+  },
+  {
+   "item": "Jumper wires",
+   "spec": "Male to male, about 15 cm",
+   "qty": 8,
+   "use": "7 signals and 1 ground",
+   "need": "Optional"
+  }
+ ],
+ "wiring": [
+  [
+   "JA pin 1 (J1)",
+   "330 ohm resistor, then the long leg of the north-south green LED"
+  ],
+  [
+   "JA pin 2 (L2)",
+   "330 ohm resistor, then the long leg of the north-south yellow LED"
+  ],
+  [
+   "JA pin 3 (J2)",
+   "330 ohm resistor, then the long leg of the north-south red LED"
+  ],
+  [
+   "JA pin 4 (G2)",
+   "330 ohm resistor, then the long leg of the east-west green LED"
+  ],
+  [
+   "JA pin 7 (H1)",
+   "330 ohm resistor, then the long leg of the east-west yellow LED"
+  ],
+  [
+   "JA pin 8 (K2)",
+   "330 ohm resistor, then the long leg of the east-west red LED"
+  ],
+  [
+   "JA pin 9 (H2)",
+   "330 ohm resistor, then the long leg of the walk LED"
+  ],
+  [
+   "JA pin 5 (GND)",
+   "Short legs of all seven LEDs"
+  ]
+ ],
+ "board": [
+  "The seven outside LEDs are optional: the same signals are on LEDs 0 to 6 of the board. If you use them, wire them first with the board switched off.",
+  "Open the unzipped folder in a terminal where Vivado is available and run `vivado -mode batch -source build.tcl`. This writes `build/top.bit`.",
+  "Connect the board with the USB cable, set jumper JP1 to JTAG and switch the board on.",
+  "In Vivado open Hardware Manager, choose Auto Connect, then Program Device with `build/top.bit`.",
+  "Watch LEDs 0 to 6 go through the sequence. LED 7 lights while a pedestrian request is waiting.",
+  "Press BTNU to ask for the walk light. Press BTNC to reset."
+ ],
+ "expected": "PASS: 78 checks, 0 errors",
+ "limits": "The simulation and a trial synthesis with Yosys were run. The bitstream was not built in Vivado or tried on a real board here. This is a teaching model, not a controller for real traffic.",
+ "extend": [
+  "Add a night mode where yellow blinks.",
+  "Add a car sensor that skips an empty road.",
+  "Show the seconds left on the seven-segment display."
+ ],
+ "xdc": "fpga/basys3.xdc",
+ "data": [],
+ "software": [
+  {
+   "name": "Icarus Verilog 11 or later",
+   "use": "Runs the simulation on your computer (free)"
+  },
+  {
+   "name": "GTKWave",
+   "use": "Shows the waveform file dump.vcd (free)"
+  },
+  {
+   "name": "AMD Vivado, Standard edition",
+   "use": "Builds the FPGA bitstream and programs the board (free for this chip)"
+  }
+ ]
+}

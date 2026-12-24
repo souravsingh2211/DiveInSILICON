@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import CodeBlock from './CodeBlock'
 
-// Renders the small Markdown subset Sili uses: paragraphs, headings, bullet and numbered lists,
+// Renders the small Markdown subset that Sili and the lessons use: paragraphs, headings, bullet and numbered lists,
 // fenced code blocks, `code`, **bold**, *italic* and [links](/path or https://...).
 // Builds React elements only (no innerHTML), so model output cannot inject markup.
 
@@ -21,22 +21,6 @@ function Inline({ text, onNavigate }) {
     if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>
     return <span key={i}>{part}</span>
   })
-}
-
-function CodeBlock({ lang, code }) {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* clipboard blocked */ }
-  }
-  return (
-    <div className="scm-code">
-      <div className="scm-code-bar">
-        <span>{lang || 'code'}</span>
-        <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-      </div>
-      <pre><code>{code}</code></pre>
-    </div>
-  )
 }
 
 function parse(text) {
@@ -85,9 +69,9 @@ function parse(text) {
   return blocks
 }
 
-export default function ChatMarkdown({ text, onNavigate }) {
+export default function ChatMarkdown({ text, onNavigate, title }) {
   return parse(text).map((b, i) => {
-    if (b.type === 'code') return <CodeBlock key={i} lang={b.lang} code={b.text} />
+    if (b.type === 'code') return <CodeBlock key={i} lang={b.lang} code={b.text} title={title} />
     if (b.type === 'h') return <p key={i} className="scm-h"><Inline text={b.text} onNavigate={onNavigate} /></p>
     if (b.type === 'ul') return <ul key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} onNavigate={onNavigate} /></li>)}</ul>
     if (b.type === 'ol') return <ol key={i} start={b.start}>{b.items.map((it, j) => <li key={j}><Inline text={it} onNavigate={onNavigate} /></li>)}</ol>

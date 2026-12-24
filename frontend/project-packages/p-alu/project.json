@@ -1,0 +1,103 @@
+{
+ "overview": "An arithmetic logic unit (ALU) is the part of a processor that adds, subtracts, compares and shifts. This one works on two 8-bit numbers and has ten operations.\n\nEverything is combinational: there is no clock inside `alu8.v`. Addition and subtraction are done with 9 bits, so the extra bit gives the carry or borrow for free. Signed overflow is found from the signs: two numbers with the same sign must not give a result with the other sign.\n\nThe testbench does not copy the RTL. It computes every answer again with ordinary integers, so a mistake in the ALU cannot hide in the model.",
+ "spec": [
+  [
+   "Data width",
+   "8 bits"
+  ],
+  [
+   "Operations",
+   "0 ADD, 1 SUB, 2 AND, 3 OR, 4 XOR, 5 SLL, 6 SRL, 7 SRA, 8 SLT (signed), 9 SLTU (unsigned)"
+  ],
+  [
+   "Shift amount",
+   "b[2:0], 0 to 7"
+  ],
+  [
+   "Flags",
+   "zero, negative, carry (borrow for SUB), signed overflow"
+  ],
+  [
+   "Tests",
+   "576 corner cases and 5,000 random cases"
+  ]
+ ],
+ "top": "top_alu",
+ "tb": "tb_alu8",
+ "common": [
+  "debounce.v",
+  "sevenseg.v"
+ ],
+ "rtl": [
+  "rtl/alu8.v"
+ ],
+ "tbFiles": [
+  "tb/tb_alu8.v"
+ ],
+ "fpga": [
+  "fpga/top_alu.v"
+ ],
+ "files": {
+  "rtl/alu8.v": "The ALU",
+  "common/debounce.v": "Cleans the push buttons",
+  "common/sevenseg.v": "Drives the four-digit display",
+  "tb/tb_alu8.v": "Self-checking testbench with a separate reference model",
+  "fpga/top_alu.v": "Connects the ALU to switches, buttons, LEDs and the display",
+  "fpga/basys3.xdc": "Pin locations and the 100 MHz clock constraint"
+ },
+ "hardware": [
+  {
+   "item": "FPGA board",
+   "spec": "Digilent Basys 3 (AMD Artix-7, XC7A35T-1CPG236C)",
+   "qty": 1,
+   "use": "Runs the design",
+   "need": "Required"
+  },
+  {
+   "item": "USB cable",
+   "spec": "USB-A to micro-USB, with data wires (not charge-only)",
+   "qty": 1,
+   "use": "Powers and programs the board",
+   "need": "Required"
+  },
+  {
+   "item": "Computer",
+   "spec": "64-bit Windows or Linux with room for a Vivado installation",
+   "qty": 1,
+   "use": "Simulation and building the bitstream",
+   "need": "Required"
+  }
+ ],
+ "board": [
+  "Open the unzipped folder in a terminal where Vivado is available and run `vivado -mode batch -source build.tcl`. This writes `build/top.bit`.",
+  "Connect the board with the USB cable, set jumper JP1 to JTAG and switch the board on.",
+  "In Vivado open Hardware Manager, choose Auto Connect, then Program Device with `build/top.bit`.",
+  "Set A on switches 7 to 0 and B on switches 15 to 8.",
+  "Press BTNU or BTND to change the operation. Its number is on the left digit; the result is on the two right digits.",
+  "LEDs 0 to 3 show zero, negative, carry and overflow. LEDs 15 to 8 show the result in binary."
+ ],
+ "expected": "PASS: 5576 tests, 0 errors",
+ "limits": "The simulation and a trial synthesis with Yosys were run. The bitstream was not built in Vivado or tried on a real board here.",
+ "extend": [
+  "Make the width a parameter and test 16 bits.",
+  "Add a multiply operation and look at how many more LUTs or DSP blocks it uses.",
+  "Register the inputs and outputs, then find the highest clock frequency in the timing report."
+ ],
+ "wiring": [],
+ "xdc": "fpga/basys3.xdc",
+ "data": [],
+ "software": [
+  {
+   "name": "Icarus Verilog 11 or later",
+   "use": "Runs the simulation on your computer (free)"
+  },
+  {
+   "name": "GTKWave",
+   "use": "Shows the waveform file dump.vcd (free)"
+  },
+  {
+   "name": "AMD Vivado, Standard edition",
+   "use": "Builds the FPGA bitstream and programs the board (free for this chip)"
+  }
+ ]
+}

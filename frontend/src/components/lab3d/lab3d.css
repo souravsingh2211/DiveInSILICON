@@ -1,0 +1,64 @@
+/* 3D chip explorer and transistor lab on the Home page (inside .hm) */
+.hm .lx{display:grid;margin-top:34px;border-radius:30px;overflow:hidden}
+.hm .lx-view{position:relative;min-width:0;height:530px;overflow:hidden}
+.hm .lx-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hm .lx-note{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font-size:14px;pointer-events:none}
+.hm .lx-side{display:flex;flex-direction:column;min-width:0;padding:32px}
+.hm .lx-go{font:700 14px/1.4 var(--T);text-decoration:underline;text-underline-offset:4px}
+
+.hm .lx-chip{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);color:#eaf0ff;background:radial-gradient(720px 520px at 32% 40%,#343b4d,transparent 74%),#0d111b}
+.hm .lx-chip .lx-side{justify-content:space-between;gap:26px;padding-left:12px}
+.hm .lx-tag{position:absolute;left:0;top:0;z-index:1;opacity:0;pointer-events:none}
+.hm .lx-tag span{position:absolute;bottom:20px;left:0;transform:translateX(-50%);white-space:nowrap;padding:7px 13px;border-radius:99px;background:#fff;color:#0e1b33;font:700 13px var(--T)}
+.hm .lx-tag:before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:20px;background:#fff}
+.hm .lx-chip .lx-view{height:auto;min-height:530px}
+.hm .lx-tools{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+.hm .lx-tools>*{pointer-events:auto}
+.hm .lx-zoom{display:flex;gap:2px;padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(11,14,22,.78)}
+.hm .lx-zoom button{min-height:36px;padding:0 15px;border:0;border-radius:99px;background:none;color:#eaf0ff;font:700 13px var(--T);cursor:pointer}
+.hm .lx-zoom button:hover{background:rgba(255,255,255,.12)}
+.hm .lx-zoom [aria-pressed="true"]{background:#fff;color:#0e1b33}
+.hm .lx-peel{width:min(100%,290px);padding:12px 16px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(11,14,22,.78);color:#eaf0ff}
+.hm .lx-peel label{display:flex;justify-content:space-between;gap:10px;font:700 13px var(--T)}
+.hm .lx-peel output{font-weight:400;color:#c6d2ef}
+.hm .lx-peel input{width:100%;height:28px;accent-color:#e9b65c;cursor:pointer}
+.hm .lx-peel p{font-size:12px;line-height:1.45;color:#c6d2ef}
+.hm .lx-info{min-height:270px;animation:lx-in .35s ease-out}
+.hm .lx-info h3{font:800 clamp(24px,2.5vw,32px)/1.1 var(--D);letter-spacing:-.01em}
+.hm .lx-info h3:before{content:"";display:block;width:34px;height:5px;margin-bottom:16px;border-radius:9px;background:var(--c)}
+.hm .lx-info p{margin:14px 0 18px;font-size:15px;line-height:1.6;color:#c6d2ef}
+.hm .lx-info dl{margin-bottom:18px;font-size:14px}
+.hm .lx-info dt{color:#9fb0d6;font-size:13px}
+.hm .lx-info dd{margin-top:2px;font-weight:700}
+.hm .lx-info .lx-go{color:#fff}
+.hm .lx-picks{display:flex;flex-wrap:wrap;gap:8px}
+.hm .lx-picks button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(255,255,255,.06);color:#eaf0ff;font:400 13px var(--T);cursor:pointer;transition:background .2s}
+.hm .lx-picks button:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.hm .lx-picks button:hover{background:rgba(255,255,255,.15)}
+.hm .lx-picks [aria-pressed="true"]{background:#fff;color:#0e1b33;font-weight:700}
+.hm .lx-chip :focus-visible{outline-color:#9db6ff}
+
+.hm .lx-fet{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);background:linear-gradient(120deg,rgba(255,255,255,.75),rgba(222,232,255,.55));border:1px solid #fff;box-shadow:0 18px 46px rgba(30,60,140,.12)}
+.hm .lx-state{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hm .lx-state b{font:800 30px/1 var(--D)}
+.hm .lx-state output{font:800 22px/1 var(--D);font-variant-numeric:tabular-nums;color:var(--blue)}
+.hm .lx-say{min-height:68px;margin:12px 0 10px;font-size:14.5px;line-height:1.55;opacity:.78}
+.hm .lx-fet label{display:flex;justify-content:space-between;margin-top:12px;font:700 14px var(--T)}
+.hm .lx-fet label output{font-variant-numeric:tabular-nums}
+.hm .lx-fet input{width:100%;height:28px;accent-color:var(--blue);cursor:pointer}
+.hm .lx-plot{width:100%;margin:16px 0 14px;overflow:visible}
+.hm .lx-plot path{fill:none}
+.hm .lx-plot .ax{stroke:currentColor;opacity:.35}
+.hm .lx-plot .gh{stroke:currentColor;opacity:.14;stroke-width:1.5}
+.hm .lx-plot .cv{stroke:var(--blue);stroke-width:2.5}
+.hm .lx-plot circle{fill:var(--blue);stroke:#fff;stroke-width:2}
+.hm .lx-plot text{font:400 11px var(--T);fill:currentColor;opacity:.7}
+.hm .lx-fet .lx-go{color:var(--ink)}
+.hm .lx-key{position:absolute;left:24px;right:24px;bottom:18px;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12.5px;pointer-events:none}
+.hm .lx-key span{display:inline-flex;align-items:center;gap:7px}
+.hm .lx-key span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+:root[data-theme="dark"] .hm .lx-chip{background:radial-gradient(720px 520px at 32% 40%,#3a4257,transparent 74%),#121826}
+:root[data-theme="dark"] .hm .lx-fet{background:linear-gradient(120deg,rgba(255,255,255,.09),rgba(125,155,255,.08));border-color:rgba(255,255,255,.16);box-shadow:none}
+@keyframes lx-in{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:960px){.hm .lx-chip,.hm .lx-fet{grid-template-columns:minmax(0,1fr)}.hm .lx-view,.hm .lx-chip .lx-view{height:clamp(320px,72vw,480px);min-height:0}.hm .lx-fet .lx-view{order:-1}.hm .lx-chip .lx-side{padding:0 24px 28px}.hm .lx-side{padding:24px}.hm .lx-info{min-height:0}}
+@media (prefers-reduced-motion:reduce){.hm .lx-info{animation:none}}

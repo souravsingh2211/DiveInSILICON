@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { useProgress, itemKey } from '../ProgressContext'
 import { STAGES, COURSES } from '../courses.data'
 import { MODULES } from '../details.data'
+import { isLocked, PRO_COURSES } from '../billing'
+import PromoBanner from '../components/PromoBanner'
 import TopNav from '../TopNav'
 import CourseThumbnail from '../components/CourseThumbnail'
 import './Catalog.css'
 import './Courses.css'
+import './Pro.css'
 
 const LOGIC_GATES = [
   { id: 'and', label: 'AND', expression: 'Y = A · B' },
@@ -86,22 +89,26 @@ export default function Courses() {
   const nav = useNavigate()
   const { user } = useAuth()
   const { pct } = useProgress()
-  const [stage, setStage] = useState('all')
+  // the chosen stage lives in the URL (/courses?stage=rtl), so it can be linked to and survives a reload
+  const [params, setParams] = useSearchParams()
+  const stage = STAGES.some(s => s.id === params.get('stage')) ? params.get('stage') : 'all'
+  const setStage = id => setParams(id === 'all' ? {} : { stage: id }, { replace: true })
   const [q, setQ] = useState('')
 
   const totals = useMemo(() => ({
     courses: COURSES.length,
-    lessons: COURSES.reduce((a, c) => a + c.lessons, 0),
+    lessons: COURSES.reduce((a, c) => a + (MODULES[c.id] || []).length, 0),
     hours: COURSES.reduce((a, c) => a + c.hours, 0),
   }), [])
   const count = id => COURSES.filter(c => c.stage === id).length
+  const [plan, setPlan] = useState('All')   // All, Free or Pro
   const active = STAGES.find(s => s.id === stage)
   const idx = STAGES.findIndex(s => s.id === stage)   // pulse sits on the clicked stage (-1 = none)
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return COURSES.filter(c => (stage === 'all' || c.stage === stage) && (c.title + ' ' + c.blurb + ' ' + c.skills.join(' ')).toLowerCase().includes(s))
-  }, [stage, q])
+    return COURSES.filter(c => (stage === 'all' || c.stage === stage) && (plan === 'All' || !!c.pro === (plan === 'Pro')) && (c.title + ' ' + c.blurb + ' ' + c.skills.join(' ')).toLowerCase().includes(s))
+  }, [stage, q, plan])
 
   const open = c => nav(`/courses/${c.id}`)
 
@@ -122,11 +129,17 @@ export default function Courses() {
         <div className="cr-stats">
           <span><b>{totals.courses}</b> courses</span>
           <span><b>{STAGES.length}</b> flow stages</span>
-          <span><b>{totals.lessons}</b> lessons</span>
+          <span><b>{totals.lessons}</b> modules</span>
           <span><b>{totals.hours}</b> hours</span>
         </div>
         <button type="button" className="cr-go" style={{ marginTop: 18 }} onClick={() => nav('/roadmap')}>Open full study roadmap <span aria-hidden="true">→</span></button>
       </header>
+
+      {!user?.pro && (
+        <div className="pb-page"><PromoBanner label="DiveInSILICON Pro" slides={[
+          { id: 'pro', kicker: 'Pro', title: `${PRO_COURSES.length} advanced courses, one payment`, text: 'UVM, STA, physical design, DFT and more. The first module of each is free to read.', cta: 'See Pro', to: '/pro', tone: 'plum', icon: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z' },
+        ]} /></div>
+      )}
 
       <GateLab onPlayground={() => nav('/playground')} />
 
@@ -158,6 +171,9 @@ export default function Courses() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
           <input type="search" placeholder="Search courses or skills (e.g. UVM, STA)" aria-label="Search courses" value={q} onChange={e => setQ(e.target.value)} />
         </label>
+        <div className="cr-chips" role="group" aria-label="Filter by plan">
+          {['All', 'Free', 'Pro'].map(x => <button key={x} type="button" aria-pressed={plan === x} className={'cr-chip' + (plan === x ? ' cr-on' : '')} onClick={() => setPlan(x)}>{x}</button>)}
+        </div>
         <span className="cr-found">{list.length} {list.length === 1 ? 'course' : 'courses'}</span>
       </div>
 
@@ -171,15 +187,16 @@ export default function Courses() {
               <div className="cr-top">
                 <div className="cr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAGES[si].icon} /></svg></div>
                 <span className="cr-tag">Stage {si + 1} · {STAGES[si].label}</span>
+                {c.pro && <span className="pro-tag">Pro</span>}
               </div>
               <h3>{c.title}</h3>
               <p>{c.blurb}</p>
               <div className="cr-skills">{c.skills.map(k => <span key={k}>{k}</span>)}</div>
-              <div className="cr-meta"><span>{c.level}</span><span>{c.lessons} lessons</span><span>{c.hours} hours</span></div>
+              <div className="cr-meta"><span>{c.level}</span><span>{(MODULES[c.id] || []).length} modules</span><span>{c.hours} hours</span></div>
               {p > 0 && <div className="cr-bar2" role="progressbar" aria-valuenow={p} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p + '%' }} /></div>}
               <div className="cr-foot">
-                <span className="cr-pct">{p === 100 ? 'Completed' : p > 0 ? `${p}% done` : 'Not started'}</span>
-                <button type="button" className="cr-go" onClick={e => { e.stopPropagation(); open(c) }}>{p === 100 ? 'Review' : p > 0 ? 'Continue' : 'Start'}</button>
+                <span className="cr-pct">{p === 100 ? 'Completed' : p > 0 ? `${p}% done` : isLocked(c, user) ? 'First module free' : 'Not started'}</span>
+                <button type="button" className="cr-go" onClick={e => { e.stopPropagation(); open(c) }}>{p === 100 ? 'Review' : p > 0 ? 'Continue' : isLocked(c, user) ? 'Preview' : 'Start'}</button>
               </div>
             </article>
           )

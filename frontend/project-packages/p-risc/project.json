@@ -1,0 +1,163 @@
+{
+  "overview": "This is a 32-bit RISC-V processor that runs the full RV32I base instruction set. It is a classic five-stage pipeline: fetch, decode, execute, memory and write-back. Up to five instructions are in progress at once, and in the best case one finishes on every clock.\n\nThe hard part of a pipeline is hazards. **Forwarding** sends a result from the memory or write-back stage straight to the execute stage, so most instructions never wait. A value that is being **loaded** is not ready in time for the very next instruction, so that one waits a single clock. **Branches and jumps** are decided in the execute stage, so a taken one throws away the two younger instructions.\n\nThe package has everything around the core too: a small assembler, a reference simulator and a generator for random programs, all in plain Python. The testbench runs five programs and compares every register and the whole data memory with the reference simulator. That way the expected results do not come from the hardware that is being tested.\n\nOn the board the processor reads the switches, calculates a Fibonacci number in software and writes it to the display.",
+  "spec": [
+    [
+      "Instruction set",
+      "RV32I (ECALL and EBREAK stop the core, FENCE does nothing)"
+    ],
+    [
+      "Pipeline",
+      "5 stages, in order, one instruction per clock at best"
+    ],
+    [
+      "Load-use penalty",
+      "1 clock"
+    ],
+    [
+      "Taken branch or jump penalty",
+      "2 clocks"
+    ],
+    [
+      "Memory",
+      "2 KB program, 2 KB data, separate address spaces"
+    ],
+    [
+      "Clock on the board",
+      "25 MHz, made from the 100 MHz board clock"
+    ],
+    [
+      "Measured CPI",
+      "1.24 to 1.57 on the included test programs"
+    ],
+    [
+      "Devices",
+      "Display 0x80000000, switches 0x80000004, LEDs 0x80000008"
+    ]
+  ],
+  "top": "top_risc",
+  "tb": "tb_rv32i",
+  "common": [
+    "sevenseg.v"
+  ],
+  "rtl": [
+    "rtl/rv32_alu.v",
+    "rtl/rv32_regfile.v",
+    "rtl/rv32_decode.v",
+    "rtl/rv32i_core.v",
+    "rtl/rv32i_soc.v"
+  ],
+  "tbFiles": [
+    "tb/tb_rv32i.v"
+  ],
+  "fpga": [
+    "fpga/top_risc.v"
+  ],
+  "xdc": "fpga/basys3.xdc",
+  "data": [
+    "sw/demo.hex",
+    "sw/alltest.hex",
+    "sw/alltest.exp.hex",
+    "sw/hazards.hex",
+    "sw/hazards.exp.hex",
+    "sw/fib.hex",
+    "sw/fib.exp.hex",
+    "sw/random.hex",
+    "sw/random.exp.hex",
+    "sw/sort.hex",
+    "sw/sort.exp.hex"
+  ],
+  "files": {
+    "rtl/rv32_alu.v": "Arithmetic, logic, shift and compare unit",
+    "rtl/rv32_regfile.v": "32 registers, two read ports and one write port",
+    "rtl/rv32_decode.v": "Immediate and control signals for every instruction",
+    "rtl/rv32i_core.v": "The pipeline: stages, forwarding, stall and flush",
+    "rtl/rv32i_soc.v": "Core with program memory, data memory and device registers",
+    "tb/tb_rv32i.v": "Runs all test programs and compares registers and memory",
+    "fpga/top_risc.v": "Basys 3 top: clock divider, switches, LEDs and display",
+    "fpga/basys3.xdc": "Pin and clock constraints for the Basys 3",
+    "sw/asm.py": "Assembler: turns a .s file into a .hex file",
+    "sw/rvsim.py": "Reference simulator: writes the expected results",
+    "sw/randprog.py": "Writes random programs full of hazards",
+    "sw/alltest.s": "Uses every RV32I instruction",
+    "sw/hazards.s": "One small case for each pipeline hazard, with the correct result in comments",
+    "sw/fib.s": "Stores and adds up Fibonacci numbers",
+    "sw/sort.s": "Bubble sort with a function call and a stack",
+    "sw/random.s": "Random program made with seed 7",
+    "sw/demo.s": "Board demo: switches choose n, the display shows Fibonacci(n)",
+    "sw/demo.hex": "Machine code of demo.s",
+    "sw/alltest.hex": "Machine code of alltest.s",
+    "sw/hazards.hex": "Machine code of hazards.s",
+    "sw/fib.hex": "Machine code of fib.s",
+    "sw/random.hex": "Machine code of random.s",
+    "sw/sort.hex": "Machine code of sort.s",
+    "sw/alltest.exp.hex": "Expected 32 registers and data memory after alltest",
+    "sw/hazards.exp.hex": "Expected 32 registers and data memory after hazards",
+    "sw/fib.exp.hex": "Expected 32 registers and data memory after fib",
+    "sw/random.exp.hex": "Expected 32 registers and data memory after random",
+    "sw/sort.exp.hex": "Expected 32 registers and data memory after sort"
+  },
+  "hardware": [
+    {
+      "item": "Computer",
+      "spec": "Windows or Linux for Vivado; any system with a browser for simulation only",
+      "qty": 1,
+      "use": "Runs the simulation and, for the board, Vivado",
+      "need": "Required"
+    },
+    {
+      "item": "Digilent Basys 3 FPGA board",
+      "spec": "Artix-7 XC7A35T-1CPG236C, 100 MHz clock, 16 switches, 16 LEDs, 5 buttons, 4-digit display",
+      "qty": 1,
+      "use": "Runs the processor and the Fibonacci demo",
+      "need": "Optional"
+    },
+    {
+      "item": "USB-A to micro-USB cable",
+      "spec": "Data cable, not charge-only",
+      "qty": 1,
+      "use": "Powers and programs the board",
+      "need": "Optional"
+    }
+  ],
+  "wiring": [],
+  "software": [
+    {
+      "name": "DiveInSILICON Playground",
+      "use": "Runs the simulation in the browser, nothing to install"
+    },
+    {
+      "name": "Icarus Verilog 11 or newer",
+      "use": "Runs the same simulation on your computer"
+    },
+    {
+      "name": "GTKWave",
+      "use": "Shows dump.vcd as waveforms (optional)"
+    },
+    {
+      "name": "AMD Vivado, free edition",
+      "use": "Builds the bitstream and programs the Basys 3"
+    },
+    {
+      "name": "Python 3.10 or newer",
+      "use": "Runs the assembler, the reference simulator and the program generator. No extra packages needed"
+    }
+  ],
+  "board": [
+    "Connect the Basys 3 with the micro-USB cable and switch it on.",
+    "Build the bitstream with the included script. demo.hex must be in the folder where Vivado runs, because the program memory is filled from it.",
+    "Program the board. LEDs start to count: the processor is running.",
+    "Set switches 4 to 0 to a number n from 0 to 24. The display shows Fibonacci(n) in hex. Example: n = 10 shows 0037, which is 55.",
+    "Press the centre button to reset.",
+    "To run your own program: write it in sw/, run python asm.py on it, name the result demo.hex and build again."
+  ],
+  "expected": "PASS: 6 programs, 0 errors",
+  "limits": "There are no interrupts, no exceptions, no control registers, no multiply and no caches. Addresses for halves and words must be aligned; the core does not detect a wrong one. Unknown instructions do nothing. The core was also compared with the reference simulator on 400 random programs (108,526 instructions) with no difference. The design was synthesized for the Artix-7 with Yosys (about 1,420 LUTs and 459 flip-flops), but it was not built in Vivado or run on a real board, so the timing at 25 MHz is an estimate until you check the Vivado timing report.",
+  "extend": [
+    "Add a branch predictor and measure the new CPI",
+    "Move the branch decision to decode and find the new hazards that this creates",
+    "Add the M extension: multiply and divide",
+    "Use block RAM with a one-clock read delay and adapt the pipeline",
+    "Add the UART from the UART project as a device",
+    "Add control registers and a timer interrupt"
+  ]
+}

@@ -63,6 +63,7 @@
       }
     }
     syncTheme()
+    if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')   // small panel next to a lesson
     window.addEventListener('storage', event => {
       if (event.key === 'dive-theme') syncTheme()
     })
@@ -470,6 +471,16 @@
     .quick-guide{grid-template-columns:1fr}
     .quick-guide .step{min-height:56px}
   }
+  /* inside the side panel: only the editor, the run button and the results */
+  .embed #backSite,.embed header .brand,.embed header .spacer,.embed .quick-guide,.embed #vsplit{display:none}
+  .embed body{display:flex;flex-direction:column;height:100vh;min-height:0;overflow:hidden;padding:0;gap:0}
+  .embed header{flex:none;flex-wrap:nowrap;gap:8px;padding:10px 12px;margin:0}
+  .embed #examples{flex:1;min-width:0;width:0}
+  .embed #run{flex:none;white-space:nowrap}
+  .embed main{flex:1.25 1 0!important;height:auto!important;min-height:0;margin:0}
+  .embed .pane{height:auto!important;min-height:0;flex:1}
+  .embed #bottom{flex:1 1 0!important;height:auto!important;min-height:0;margin:0}
+  .embed .advanced-tools .open-tab,.embed .advanced-tools #urlBtn{display:none}
 </style>
 </head>
 <body>
@@ -1365,26 +1376,33 @@ function b64urlEncode(str){
 /* load inline code from the hash: #d=<b64url>&t=<b64url>
    runs on page open AND on hashchange, so clicking a code link into an
    already-open VeriSim tab loads without a reload (v1.32) */
-function loadFromHash(){
-  const h=new URLSearchParams((location.hash||'').replace(/^#/,''));
+let loadedPair=null;                                    // code as it was loaded, to notice edits
+function loadFromHash(text){
+  const h=new URLSearchParams(typeof text==='string'?text:(location.hash||'').replace(/^#/,''));
   const dB=h.get('d'), tB=h.get('t'), fB=h.get('f'), dn=h.get('dn'), tn=h.get('tn');
   if(!dB && !tB && !fB) return;                           // no hash code -> leave editors alone
   try{
     closeExtras(); resetNames();                          // a link defines the whole file set
     if(tn) files[0].name=cleanName(tn)||DEFAULT_NAMES[0];  // tab names (v1.34)
     if(dn) files[1].name=cleanName(dn)||DEFAULT_NAMES[1];
+    if(h.get('g')) $('#gen').value=h.get('g');
     if(dB!=null) setDesign(sanitize(b64urlDecode(dB)));
     if(tB!=null) setTB(sanitize(b64urlDecode(tB)));
     if(fB!=null){ for(const [n,src] of JSON.parse(b64urlDecode(fB))) addFile(cleanName(n), String(src)); }   // extra tabs (v1.33)
-    switchTo(0);
+    switchTo(h.has('g')&&/\bmodule\b/.test(getDesign())?1:0);                        // from a lesson: show the design first
     if(ED) ED.refresh();
-    log('loaded inline code from link','sys');
+    loadedPair=getDesign()+'\u0000'+getTB();
+    if(!document.documentElement.classList.contains('embed')) log('loaded inline code from link','sys');
+    else { clearCon(); log('Ready. Press Run simulation.','sys'); show('console'); }
   }catch(err){
     log('inline link decode failed: '+((err&&err.message)||err),'err');
   }
 }
 loadFromHash();
 window.addEventListener('hashchange', loadFromHash);
+// used by the side panel (src/components/playground)
+window.diveLoad=loadFromHash;
+window.diveChanged=()=>loadedPair===null ? !isPristine() : getDesign()+'\u0000'+getTB()!==loadedPair;
 
 /* auto-load on open: ?design=<url>&testbench=<url> */
 (async function(){

@@ -34,7 +34,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     let msg = 'Something went wrong'
     if (typeof d === 'string') msg = d
     else if (Array.isArray(d) && d[0]) msg = String(d[0].msg || msg).replace(/^Value error, /, '')
-    throw new Error(msg)
+    throw Object.assign(new Error(msg), { status: res.status })
   }
   return data
 }

@@ -59,6 +59,21 @@ Errors:   `422` unknown item format or a step outside 0-199
 ## DELETE /api/progress/{item}   (protected)
 Success:  `{ "item": "course:uvm", "steps": [] }`
 
+## Pro (one-time purchase, Razorpay)
+`user.pro` in every auth response is true once a payment is confirmed.
+- `GET /api/billing/config` -> `{ "enabled": true, "price": 499, "currency": "INR" }` (`enabled` is false without Razorpay keys)
+- `POST /api/billing/order` (protected) -> `{ "key", "order_id", "amount", "currency" }`; `409` already Pro, `503` payments off
+- `POST /api/billing/verify` (protected) with Checkout's `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` -> `{ "pro": true }`; `400` bad signature, `409` not captured yet
+- `POST /api/billing/webhook` is called by Razorpay (`payment.captured`, `order.paid`)
+- `GET /api/pro/courses/{id}` (protected) -> that course's modules `[{ t, d, a?, n? }]` (`n` = full lesson in markdown); `402` without Pro
+- `GET /api/pro/courses/{id}/preview` -> the free first module, same shape, open to everybody
+- `PUT /api/progress/course:{id}` answers `402` when a user without Pro marks a locked module
+
+## POST /api/contact
+Request:  `{ "topic": "question|feedback|bug|account", "email": "asha@college.ac.in", "message": "10 to 4000 characters" }`
+Success:  `{ "ok": true }` (saved in the `contact_messages` table)
+Errors:   `422` invalid email or message length, `429` 5 messages from one address in an hour
+
 ## Error format
 Return FastAPI's default: `{ "detail": "Readable message" }` with the right HTTP status.
 The frontend shows `detail` to the user as-is (for 422 it shows the first validation message).

@@ -5,6 +5,7 @@ import { useProgress, itemKey } from '../ProgressContext'
 import { CATALOG, INTERVIEW_COMPANIES } from '../catalog.data'
 import { STEPS } from '../details.data'
 import TopNav from '../TopNav'
+import PromoBanner from '../components/PromoBanner'
 import CourseThumbnail from '../components/CourseThumbnail'
 import './Courses.css'   // shares the Courses page look
 import './Catalog.css'
@@ -97,6 +98,12 @@ export default function Catalog({ kind }) {
             </div>
           </div>
         </section>
+      )}
+
+      {kind === 'interview' && (
+        <div className="pb-page"><PromoBanner label="Flashcards" slides={[
+          { id: 'cards', kicker: 'Quick revision', title: 'Got five minutes? Flip some cards.', text: 'Every question bank as flashcards. The ones you miss come back.', cta: 'Start flashcards', to: '/flashcards', tone: 'teal', icon: 'M7 7h13v13H7zM4 16V4h12' },
+        ]} /></div>
       )}
 
       <div className="cr-bar">

@@ -19,6 +19,10 @@ const BASE = [
   { title: 'Verilog Playground', sub: 'Write and simulate Verilog in the browser.', text: 'simulator code run waveform', kind: 'Page', href: '/playground', rank: 2 },
   { title: 'Dashboard', sub: 'Your progress and account.', text: 'progress account profile password', kind: 'Page', href: '/dashboard', rank: 2 },
   { title: 'All courses', sub: 'Every course along the chip design flow.', text: 'courses', kind: 'Page', href: '/courses', rank: 1 },
+  { title: 'Flashcards', sub: 'Revise interview questions card by card.', text: 'revision practice interview quiz', kind: 'Page', href: '/flashcards', rank: 2 },
+  { title: 'Pro', sub: 'Open the advanced courses.', text: 'premium payment price unlock buy', kind: 'Page', href: '/pro', rank: 1 },
+  { title: 'Help centre', sub: 'Answers about using the site.', text: 'support faq password certificate', kind: 'Page', href: '/help', rank: 1 },
+  { title: 'Contact us', sub: 'Ask a question or send feedback.', text: 'support feedback bug email', kind: 'Page', href: '/contact', rank: 1 },
 ]
 
 // Lessons, questions and milestones come from the larger details file, loaded on first open.

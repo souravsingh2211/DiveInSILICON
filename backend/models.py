@@ -44,3 +44,26 @@ class ActivityDay(Base):
     count = Column(Integer, nullable=False, default=0)
     last_item = Column(String(80), nullable=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class ContactMessage(Base):
+    """A message sent from the Contact page."""
+    __tablename__ = "contact_messages"
+    id = Column(Integer, primary_key=True)
+    topic = Column(String(20), nullable=False)
+    email = Column(String(254), nullable=False)
+    message = Column(String(4000), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class Purchase(Base):
+    """One Razorpay order for Pro. status: created, paid or revoked. A paid row is what gives a user Pro."""
+    __tablename__ = "purchases"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    order_id = Column(String(64), unique=True, nullable=False)
+    payment_id = Column(String(64), nullable=True)
+    amount = Column(Integer, nullable=False)  # in paise
+    status = Column(String(20), nullable=False, default="created")
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

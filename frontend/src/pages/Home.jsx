@@ -5,9 +5,17 @@ import { useTheme } from '../ThemeContext'
 import { useAuth } from '../AuthContext'
 import './Home.css'
 import MobileMenu from '../MobileMenu'
+import ChipExplorer from '../components/lab3d/ChipExplorer'
+import TransistorLab from '../components/lab3d/TransistorLab'
+import CourseThumbnail from '../components/CourseThumbnail'
 import { SearchButton } from '../components/SearchButton'
+import { openChat } from '../components/chat'
+import { CATALOG } from '../catalog.data'
 
 const FEATURED = ['verilog-zero', 'sta', 'uvm'].map(id => COURSES.find(c => c.id === id))
+const pick = (kind, ids) => ids.map(id => CATALOG[kind].items.find(x => x.id === id))
+const TOP_PROJECTS = pick('projects', ['p-alu', 'p-uart', 'p-fifo'])
+const TOP_TRACKS = pick('internships', ['n-rtl', 'n-dv', 'n-pd'])
 
 // banner tiles: one big slide with the next one peeking in
 const SLIDES = [
@@ -106,14 +114,13 @@ const SLIDES = [
   }
 ]
 
-// gradient pair for each of the 8 stages, used on the course tiles
-const GRAD = [["#3b5bdb", "#74c0fc"], ["#7048e8", "#da77f2"], ["#0ca678", "#63e6be"], ["#f76707", "#ffd43b"], ["#1971c2", "#4dabf7"], ["#c2255c", "#faa2c1"], ["#5f3dc4", "#91a7ff"], ["#e8590c", "#ffa94d"]]
-
-function Banner({ route, go }) {
-  const [i, setI] = useState(0)
+function Banner({ route, go, signedIn }) {
+  const slides = signedIn ? SLIDES.filter(s => s.href !== '/signup') : SLIDES
+  const [at, setI] = useState(0)
   const [hover, setHover] = useState(false)
   const x0 = useRef(null)
-  const n = SLIDES.length
+  const n = slides.length
+  const i = at % n
   const step = d => setI(k => (k + d + n) % n)
 
   useEffect(() => {
@@ -136,14 +143,14 @@ function Banner({ route, go }) {
         <button type="button" className="hm7-arr hm7-prev" aria-label="Previous" onClick={() => step(-1)}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
         <button type="button" className="hm7-arr hm7-next" aria-label="Next" onClick={() => step(1)}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
         <div className="hm7-track" style={{ '--i': i }}>
-          {SLIDES.map((s, k) => (
+          {slides.map((s, k) => (
             <article key={s.href} className={'hm7-slide' + (k === i ? ' on' : '')} style={{ '--g1': s.g[0], '--g2': s.g[1] }}
               onClick={e => { if (k !== i && !e.target.closest('a')) setI(k) }}>
               <div className="hm7-txt">
                 <span className="hm7-pill">{s.pill}</span>
                 <h3>{s.title}</h3>
                 <p>{s.sub}</p>
-                <a className="hm7-btn" href={s.href} onClick={e => go(route(s.href), e)}>{s.btn} &rarr;</a>
+                <a className="hm7-btn" tabIndex={k === i ? undefined : -1} href={s.href} onClick={e => go(route(s.href), e)}>{s.btn} &rarr;</a>
               </div>
               <div className="hm7-art" aria-hidden="true">
                 <div className="hm7-mock">
@@ -157,7 +164,7 @@ function Banner({ route, go }) {
         </div>
       </div>
       <div className="hm7-dots">
-        {SLIDES.map((s, k) => <button key={s.href} type="button" aria-label={`Slide ${k + 1}`} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}
+        {slides.map((s, k) => <button key={s.href} type="button" aria-label={`Slide ${k + 1}`} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}
       </div>
     </div>
   )
@@ -288,7 +295,10 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
       place(items.filter(t => t.R), true); place(items.filter(t => !t.R), false)
     }
 
+    let seen = true
     const tick = () => {
+      raf = 0
+      if (!seen) return
       if (reduce) { rx = trx = 60; rz = trz = -45 }
       rx += (trx - rx) * .06; rz += (trz - rz) * .06; e += (te - e) * .07
       chip.style.transform = `rotateX(${rx}deg) rotateZ(${rz}deg)`
@@ -297,7 +307,9 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const io = new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(tick) })
+    io.observe(stage)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [])
 
   useEffect(() => {
@@ -310,6 +322,7 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
   const { user } = useAuth()
 
   const go = (cb, e) => { if (cb) { e.preventDefault(); cb() } }
+  const to = path => ({ href: path, onClick: e => go(onNavigate && (() => onNavigate(path)), e) })
 
   const route = p => (p === '/courses' ? onCourses : p === '/signup' ? onStart : p === '/login' ? onLogin : onNavigate && (() => onNavigate(p)))
 
@@ -319,6 +332,7 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
         <div className="hm-logo">DiveInSILICON</div>
         <ul>
           <li><a href="/courses" onClick={e => go(onCourses, e)}>Courses</a></li>
+          <li><a {...to('/roadmap')}>Roadmap</a></li>
           <li><a href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Interview prep</a></li>
           <li><a href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>Projects</a></li>
           <li><a href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Internships</a></li>
@@ -342,10 +356,21 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
           <h1>VLSI and ECE, explained clearly.</h1>
           <p className="hm-sub">From ECE fundamentals to chip design. VLSI courses, interview prep, projects and internships, all in one place.</p>
           <div className="hm-cta">
-            <a className="hm-pill hm-dark" href="/signup" onClick={e => go(onStart, e)}>Start learning</a>
-            <a className="hm-pill" href="/login" onClick={e => go(onLogin, e)}>Log in</a>
+            {user ? <>
+              <a className="hm-pill hm-dark" {...to('/dashboard')}>Continue learning</a>
+              <a className="hm-pill" {...to('/courses')}>Browse courses</a>
+            </> : <>
+              <a className="hm-pill hm-dark" href="/signup" onClick={e => go(onStart, e)}>Start learning</a>
+              <a className="hm-pill" href="/login" onClick={e => go(onLogin, e)}>Log in</a>
+            </>}
           </div>
-          <p className="hm-hint">Move your mouse over the chip to rotate it. Scroll the mouse wheel over it to pull its layers apart.</p>
+          <ul className="hm-facts">
+            <li><b>{COURSES.length}</b> courses, {COURSES.filter(c => !c.pro).length} free</li>
+            <li><b>{CATALOG.projects.items.length}</b> guided projects</li>
+            <li><b>1</b> Verilog simulator in your browser</li>
+          </ul>
+          <p className="hm-hint hm-hint-mouse">Move your mouse over the chip to rotate it. Scroll the mouse wheel over it to pull its layers apart.</p>
+          <p className="hm-hint hm-hint-touch">Tap the chip to pull its layers apart.</p>
         </div>
 
         <div className="hm-stage" aria-label="Interactive 3D microchip">
@@ -368,15 +393,25 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
         </div>
       </section>
 
-<section className="hm-sec hm-rv hm7-sec" id="explore">
+<section className="hm-sec hm-rv" id="chip">
+<h2>Open up a chip.</h2>
+<p className="hm-lead">Drag to turn it. Pick a block to see what it does, who builds it and which course teaches it. The layout is simplified.</p>
+<ChipExplorer link={to} />
+</section>
+<section className="hm-sec hm-rv" id="transistor">
+<h2>Then go down to one transistor.</h2>
+<p className="hm-lead">Raise the gate voltage and watch electrons cross. Billions of these switches make up a modern chip.</p>
+<TransistorLab link={to} />
+</section>
+<section className="hm-sec hm-rv" id="explore">
 <span className="hm7-top">Explore DiveInSILICON</span>
-<Banner route={route} go={go} />
+<Banner route={route} go={go} signedIn={!!user} />
 </section>
 <section className="hm-sec hm-rv" id="offer">
 <p className="hm-kick">What you get</p>
 <h2>Everything you need to get hired in VLSI.</h2>
 <p className="hm-lead">Learn the skills, practise for interviews, build projects and land your first internship, all in one place.</p>
-<div className="hm4-grid"><article className="hm4-card"><span className="hm4-num">01</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM5 12v5c0 1.5 3 3 7 3s7-1.5 7-3v-5" /></svg></div><h3>Courses</h3><p>Structured VLSI courses that follow the chip design flow, from CMOS basics to physical design.</p><ul><li>14 courses, beginner to advanced</li><li>Track your progress</li><li>Learn at your own pace</li></ul><a className="hm4-go" href="/courses" onClick={e => go(onCourses, e)}>Browse courses &rarr;</a></article><article className="hm4-card" id="interview"><span className="hm4-num">02</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg></div><h3>Interview prep</h3><p>Practise VLSI interview questions and timed RTL coding problems, with model answers.</p><ul><li>Topic-wise question banks</li><li>RTL coding practice</li><li>Know what to expect</li></ul><a className="hm4-go" href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Start practising &rarr;</a></article><article className="hm4-card"><span className="hm4-num">03</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" /></svg></div><h3>Projects</h3><p>Build hands-on VLSI projects you can show to recruiters, from RTL blocks to verified designs.</p><ul><li>Guided, step-by-step builds</li><li>Verilog and SystemVerilog</li><li>Portfolio-ready write-ups</li></ul><a className="hm4-go" href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>See projects &rarr;</a></article><article className="hm4-card"><span className="hm4-num">04</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg></div><h3>Internships</h3><p>Find internship tracks in VLSI and apply with the skills and projects you have built.</p><ul><li>Role-based internship tracks</li><li>Apply from your dashboard</li><li>A profile recruiters can read</li></ul><a className="hm4-go" href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Explore internships &rarr;</a></article></div>
+<div className="hm4-grid"><article className="hm4-card"><span className="hm4-num">01</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM5 12v5c0 1.5 3 3 7 3s7-1.5 7-3v-5" /></svg></div><h3>Courses</h3><p>Structured VLSI courses that follow the chip design flow, from CMOS basics to physical design.</p><ul><li>14 courses, beginner to advanced</li><li>Track your progress</li><li>Learn at your own pace</li></ul><a className="hm4-go" href="/courses" onClick={e => go(onCourses, e)}>Browse courses &rarr;</a></article><article className="hm4-card" id="interview"><span className="hm4-num">02</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg></div><h3>Interview prep</h3><p>Practise VLSI interview questions and timed RTL coding problems, with model answers.</p><ul><li>Topic-wise question banks</li><li>RTL coding practice</li><li>Know what to expect</li></ul><a className="hm4-go" href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Start practising &rarr;</a></article><article className="hm4-card"><span className="hm4-num">03</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" /></svg></div><h3>Projects</h3><p>Build hands-on VLSI projects you can show to recruiters, from RTL blocks to verified designs.</p><ul><li>Guided, step-by-step builds</li><li>Verilog and SystemVerilog</li><li>Portfolio-ready write-ups</li></ul><a className="hm4-go" href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>See projects &rarr;</a></article><article className="hm4-card"><span className="hm4-num">04</span><div className="hm4-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg></div><h3>Internships</h3><p>See what VLSI internship roles expect and get ready with the right skills and projects.</p><ul><li>Role-based internship tracks</li><li>Readiness checklists</li><li>Linked courses and projects</li></ul><a className="hm4-go" href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Explore internships &rarr;</a></article></div>
 </section>
 <section className="hm-sec hm-rv">
 <p className="hm-kick">How it works</p>
@@ -389,36 +424,28 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
 </ol>
 </section>
 <section className="hm-sec hm-rv">
-<p className="hm-kick">Why DiveInSILICON</p>
-<h2>Built for people who want to work in VLSI.</h2>
-<div className="hm-why"><div className="hm-wc"><div className="hm-wi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14M13 6l6 6-6 6" /></svg></div><h3>A clear learning path</h3><p>Courses follow the chip design flow, from CMOS basics to physical design, so nothing feels random.</p></div><div className="hm-wc"><div className="hm-wi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14" /></svg></div><h3>Learn the real tools of the trade</h3><p>Verilog, SystemVerilog and UVM, taught step by step with examples you can follow.</p></div><div className="hm-wc"><div className="hm-wi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18" /></svg></div><h3>Interview ready</h3><p>Practise VLSI interview questions and RTL coding problems with model answers.</p></div><div className="hm-wc"><div className="hm-wi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></svg></div><h3>See your progress</h3><p>Track every course and pick up exactly where you left off.</p></div></div>
-</section>
-<section className="hm-sec hm-rv">
 <p className="hm-kick">Popular courses</p>
 <h2>Start with the basics, then go deeper.</h2>
 <div className="hm-cgrid">{FEATURED.map(c => {
             const si = STAGES.findIndex(s => s.id === c.stage)
             return (
-              <div className="hm-cc" key={c.id} style={{ '--g1': GRAD[si][0], '--g2': GRAD[si][1] }}>
-                <div className="hm-cv">
-                  <span className="hm-cb">COURSE</span>
+              <a className="hm-cc" key={c.id} {...to(`/courses/${c.id}`)}>
+                <CourseThumbnail topic={c.id} className="hm-cthumb" />
+                <div className="hm-cbody">
                   <span className="hm-ct">{STAGES[si].label}</span>
                   <h3>{c.title}</h3>
-                  <div className="hm-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAGES[si].icon} /></svg></div>
-                </div>
-                <div className="hm-cbody">
                   <p>{c.blurb}</p>
-                  <div className="hm-cm"><span>{c.level}</span><span>{c.lessons} lessons</span><span>{c.hours} hours</span></div>
+                  <div className="hm-cm"><span>{c.level}</span><span>{c.modules} modules</span><span>{c.hours} hours</span>{c.pro && <span>Pro, first module free</span>}</div>
                 </div>
-              </div>
+              </a>
             )
           })}</div>
 <div className="hm-more"><a className="hm-pill" href="/courses" onClick={e => go(onCourses, e)}>View all courses</a></div>
 </section>
 <section className="hm-sec hm-rv">
 <div className="hm6-cols">
-<div id="projects"><p className="hm-kick">Projects</p><h2>Build things recruiters can see.</h2><div className="hm6-list"><div className="hm6-i"><b>8-bit ALU in Verilog</b><small>Write, simulate and test a complete arithmetic unit.</small><span>Beginner · RTL Design</span></div><div className="hm6-i"><b>UART transmitter and receiver</b><small>Design a serial interface and check it with a testbench.</small><span>Intermediate · RTL Design</span></div><div className="hm6-i"><b>Synchronous FIFO with a testbench</b><small>Build a FIFO, then verify it with constrained-random tests.</small><span>Intermediate · Verification</span></div></div></div>
-<div id="internships"><p className="hm-kick">Internships</p><h2>Take your first step into the industry.</h2><div className="hm6-list"><div className="hm6-i"><b>RTL Design Intern</b><small>Write and review Verilog for real design blocks.</small><span>Track · Front-end</span></div><div className="hm6-i"><b>Design Verification Intern</b><small>Build testbenches and find bugs before tape-out.</small><span>Track · Verification</span></div><div className="hm6-i"><b>Physical Design Intern</b><small>Work on floorplanning, timing and layout.</small><span>Track · Back-end</span></div></div></div>
+<div id="projects"><p className="hm-kick">Projects</p><h2>Build things recruiters can see.</h2><div className="hm6-list">{TOP_PROJECTS.map(x => <a className="hm6-i" key={x.id} {...to(`/projects/${x.id}`)}><b>{x.title}</b><small>{x.blurb}</small><span>{x.tag} · {x.meta[1]}</span></a>)}</div><div className="hm-more"><a className="hm-pill" {...to('/projects')}>View all projects</a></div></div>
+<div id="internships"><p className="hm-kick">Internships</p><h2>Take your first step into the industry.</h2><div className="hm6-list">{TOP_TRACKS.map(x => <a className="hm6-i" key={x.id} {...to(`/internships/${x.id}`)}><b>{x.title}</b><small>{x.blurb}</small><span>Track · {x.tag}</span></a>)}</div><div className="hm-more"><a className="hm-pill" {...to('/internships')}>View all tracks</a></div></div>
 </div>
 </section>
 <section className="hm-sec hm-rv" id="help">
@@ -428,27 +455,32 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
 <h2>Need help with</h2>
 <div className="hm8-rot" aria-live="polite"><Rotator /></div>
 <p className="hm8-p">Ask your doubts, get clear answers and a plan that fits you, from your first Verilog module to your first interview.</p>
-<a className="hm-pill hm-dark" href="/signup" onClick={e => go(onStart, e)}>Get started free</a>
-</div>
-<div className="hm8-r" aria-hidden="true">
-<div className="hm8-av hm8-a1"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gc7d2fe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c7d2fe" /><stop offset="1" stopColor="#f5c6e8" /></linearGradient></defs><rect width="100" height="100" fill="url(#gc7d2fe)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#f1c7a5" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#2b2433" /></svg></div><div className="hm8-b hm8-b1">&ldquo;How do I fix a hold violation?&rdquo;</div>
-<div className="hm8-av hm8-a2"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gbbf7d0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#bbf7d0" /><stop offset="1" stopColor="#a5d8ff" /></linearGradient></defs><rect width="100" height="100" fill="url(#gbbf7d0)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#e5b48f" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#1c1c28" /></svg></div><div className="hm8-b hm8-b2">&ldquo;Which project should I build first?&rdquo;</div>
-<div className="hm8-av hm8-a3"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gfde68a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fde68a" /><stop offset="1" stopColor="#fbb6a1" /></linearGradient></defs><rect width="100" height="100" fill="url(#gfde68a)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#d9a27d" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#2a1f1a" /></svg></div><div className="hm8-b hm8-b3">&ldquo;Tips for an RTL design interview?&rdquo;</div>
+<div className="hm-cta">
+<button type="button" className="hm-pill hm-dark" onClick={() => openChat()}>Ask Sili</button>
+<a className="hm-pill" {...to('/roadmap')}>See the roadmap</a>
 </div>
 </div>
-<div className="hm8-feats"><div className="hm8-f" style={{ '--c': '#7c5cff' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg></span>Ask your doubts</div><div className="hm8-f" style={{ '--c': '#e0489a' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14M13 6l6 6-6 6" /></svg></span>A personalised path</div><div className="hm8-f" style={{ '--c': '#2f8cff' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg></span>Learn at your pace</div><div className="hm8-f" style={{ '--c': '#f08a2e' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" /><circle cx="18" cy="7" r="2" /><circle cx="12" cy="18" r="2" /><path d="M8 7h8M7 9l4 7M17 9l-4 7" /></svg></span>Build your network</div></div>
+<div className="hm8-r">
+<div aria-hidden="true" className="hm8-av hm8-a1"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gc7d2fe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c7d2fe" /><stop offset="1" stopColor="#f5c6e8" /></linearGradient></defs><rect width="100" height="100" fill="url(#gc7d2fe)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#f1c7a5" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#2b2433" /></svg></div><button type="button" className="hm8-b hm8-b1" onClick={() => openChat('How do I fix a hold violation?')}>&ldquo;How do I fix a hold violation?&rdquo;</button>
+<div aria-hidden="true" className="hm8-av hm8-a2"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gbbf7d0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#bbf7d0" /><stop offset="1" stopColor="#a5d8ff" /></linearGradient></defs><rect width="100" height="100" fill="url(#gbbf7d0)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#e5b48f" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#1c1c28" /></svg></div><button type="button" className="hm8-b hm8-b2" onClick={() => openChat('Which project should I build first?')}>&ldquo;Which project should I build first?&rdquo;</button>
+<div aria-hidden="true" className="hm8-av hm8-a3"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gfde68a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fde68a" /><stop offset="1" stopColor="#fbb6a1" /></linearGradient></defs><rect width="100" height="100" fill="url(#gfde68a)" /><path d="M14 100c2-22 16-34 36-34s34 12 36 34z" fill="#27325a" /><circle cx="50" cy="42" r="19" fill="#d9a27d" /><path d="M31 40c0-13 8-21 19-21s19 8 19 21c-5-7-11-10-19-10s-14 3-19 10z" fill="#2a1f1a" /></svg></div><button type="button" className="hm8-b hm8-b3" onClick={() => openChat('Tips for an RTL design interview?')}>&ldquo;Tips for an RTL design interview?&rdquo;</button>
+</div>
+</div>
+<div className="hm8-feats"><div className="hm8-f" style={{ '--c': '#7c5cff' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg></span>Ask your doubts</div><div className="hm8-f" style={{ '--c': '#e0489a' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h14M13 6l6 6-6 6" /></svg></span>A personalised path</div><div className="hm8-f" style={{ '--c': '#2f8cff' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg></span>Learn at your pace</div><div className="hm8-f" style={{ '--c': '#f08a2e' }}><span className="hm8-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" /><circle cx="18" cy="7" r="2" /><circle cx="12" cy="18" r="2" /><path d="M8 7h8M7 9l4 7M17 9l-4 7" /></svg></span>Connected courses and projects</div></div>
 </div>
 </section>
 <section className="hm-sec hm-rv">
 <p className="hm-kick">Questions</p>
 <h2>Good to know before you start.</h2>
-<div className="hm-faq"><details><summary>Do I need prior knowledge?</summary><p>Basic digital electronics helps. The Foundations stage covers CMOS and digital logic from scratch.</p></details><details><summary>What do I get on DiveInSILICON?</summary><p>VLSI courses, interview preparation, hands-on projects and internship tracks, all in one place.</p></details><details><summary>Are the projects guided?</summary><p>Yes. Each project is built step by step, so you finish with something you can show to recruiters.</p></details><details><summary>How do internships work?</summary><p>Pick an internship track that fits your skills and apply from your dashboard.</p></details><details><summary>Is it free to start?</summary><p>Yes. Creating an account is free and needs no card.</p></details><details><summary>Can I learn on my phone?</summary><p>Yes. The site works on phones, tablets and laptops.</p></details></div>
+<div className="hm-faq"><details><summary>Do I need prior knowledge?</summary><p>Basic digital electronics helps. The Foundations stage covers CMOS and digital logic from scratch.</p></details><details><summary>What do I get on DiveInSILICON?</summary><p>VLSI courses, interview preparation, hands-on projects and internship tracks, all in one place.</p></details><details><summary>Are the projects guided?</summary><p>Yes. Each project is built step by step, so you finish with something you can show to recruiters.</p></details><details><summary>How do internships work?</summary><p>Pick a track to see what the role expects, tick off its checklist and follow the linked courses and projects. You then apply to companies yourself.</p></details><details><summary>Is it free to start?</summary><p>Yes. Creating an account is free and needs no card. Seven courses are fully free, along with interview prep, projects and the Playground. The seven advanced courses open with a one-time Pro payment.</p></details><details><summary>Can I learn on my phone?</summary><p>Yes. The site works on phones, tablets and laptops.</p></details></div>
 </section>
 <section className="hm-sec hm-rv">
 <div className="hm-cband">
-<h2>Ready to dive in?</h2>
-<p className="hm-lead">Create a free account and start with Stage 1 today.</p>
-<div className="hm-ctab"><a className="hm-pill hm-dark" href="/signup" onClick={e => go(onStart, e)}>Start learning</a><a className="hm-pill" href="/login" onClick={e => go(onLogin, e)}>Log in</a></div>
+<h2>{user ? 'Ready for the next step?' : 'Ready to dive in?'}</h2>
+<p className="hm-lead">{user ? 'Pick up where you left off, or try some Verilog in the browser.' : 'Create a free account and start with Stage 1 today.'}</p>
+<div className="hm-ctab">{user
+  ? <><a className="hm-pill hm-dark" {...to('/dashboard')}>Continue learning</a><a className="hm-pill" {...to('/playground')}>Open the Playground</a></>
+  : <><a className="hm-pill hm-dark" href="/signup" onClick={e => go(onStart, e)}>Start learning</a><a className="hm-pill" href="/login" onClick={e => go(onLogin, e)}>Log in</a></>}</div>
 </div>
 </section>
 <Footer onStart={onStart} onCourses={onCourses} onLogin={onLogin} onNavigate={onNavigate} onHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />

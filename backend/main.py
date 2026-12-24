@@ -10,6 +10,8 @@ from routers.auth import router as auth_router
 from routers.progress import router as progress_router
 from routers.social import router as social_router
 from routers.chat import router as chat_router
+from routers.billing import router as billing_router
+from routers.contact import router as contact_router
 
 load_dotenv()
 Base.metadata.create_all(bind=engine)
@@ -29,6 +31,8 @@ app.include_router(auth_router)
 app.include_router(progress_router)
 app.include_router(social_router)
 app.include_router(chat_router)
+app.include_router(contact_router)
+app.include_router(billing_router)
 
 
 @app.get("/")

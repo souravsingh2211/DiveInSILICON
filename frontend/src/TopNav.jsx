@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { NAV } from './catalog.data'
 import ThemeToggle from './ThemeToggle'
@@ -8,6 +8,7 @@ import { SearchButton } from './components/SearchButton'
 // Navbar shared by the Courses, catalog, detail and dashboard pages. Needs the `.cr` wrapper (pages/Courses.css).
 export default function TopNav({ active }) {
   const nav = useNavigate()
+  const { pathname, search } = useLocation()
   const { user, logout } = useAuth()
   return (
     <nav className="cr-nav">
@@ -21,7 +22,7 @@ export default function TopNav({ active }) {
         <SearchButton />
         <ThemeToggle />
         {!user
-          ? <button type="button" className="cr-pill" onClick={() => nav('/login')}>Log in</button>
+          ? <button type="button" className="cr-pill" onClick={() => nav('/login', { state: { from: pathname + search } })}>Log in</button>
           : active === '/dashboard'
             ? <button type="button" className="cr-pill" onClick={() => { logout(); nav('/') }}>Log out</button>
             : <button type="button" className="cr-pill" onClick={() => nav('/dashboard')}>Dashboard</button>}

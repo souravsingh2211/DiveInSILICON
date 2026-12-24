@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { streamChat } from '../api'
 import { useTheme } from '../ThemeContext'
 import ChatMarkdown from './ChatMarkdown'
+import { OPEN_CHAT } from './chat'
 import './SiteChatbot.css'
 
 const starters = [
@@ -116,6 +117,15 @@ export default function SiteChatbot() {
       }
     }
   }
+
+  // openChat() from ./chat opens the panel and can ask a question
+  const sendRef = useRef(send)
+  useEffect(() => { sendRef.current = send })
+  useEffect(() => {
+    const onOpen = event => { setOpen(true); if (event.detail?.question) sendRef.current(event.detail.question) }
+    window.addEventListener(OPEN_CHAT, onOpen)
+    return () => window.removeEventListener(OPEN_CHAT, onOpen)
+  }, [])
 
   const retryOnline = () => setOffline(false)
   const followLink = href => { navigate(href); setOpen(false) }

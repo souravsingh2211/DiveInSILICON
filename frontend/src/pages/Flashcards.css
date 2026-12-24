@@ -1,0 +1,13 @@
+.cr .fc-decks{margin-top:22px;flex-wrap:wrap}
+.cr .fc-prog{display:flex;align-items:center;gap:14px;margin:24px 0 14px;font-size:13px}
+.cr .fc-prog .cr-bar2{flex:1}
+.cr .fc-card{display:flex;flex-direction:column;justify-content:center;gap:12px;width:100%;min-height:290px;padding:32px;border:0;border-radius:26px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(135deg,#142a6b,#2f5bff);box-shadow:0 18px 44px rgba(47,91,255,.24);animation:fc-in .3s ease-out}
+.cr .fc-card.is-flipped{background:linear-gradient(135deg,#064a43,#0d8a72)}
+.cr .fc-card small{font:700 13px var(--T);opacity:.85}
+.cr .fc-card b{font:800 clamp(21px,3vw,30px)/1.2 var(--D)}
+.cr .fc-card span{font:400 15px/1.6 var(--T);opacity:.92}
+.cr .fc-card .fc-a{font-size:16px;white-space:pre-wrap;opacity:1}
+.cr .fc-card em{margin-top:auto;font:400 12.5px var(--T);opacity:.75}
+.cr .fc-acts button:disabled{opacity:.45;cursor:default}
+@keyframes fc-in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.cr .fc-card{animation:none}}
