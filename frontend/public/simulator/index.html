@@ -63,7 +63,8 @@
       }
     }
     syncTheme()
-    if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')   // small panel next to a lesson
+    if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')
+    if (new URLSearchParams(location.search).has('practice')) document.documentElement.classList.add('practice')   // on a practice problem page   // small panel next to a lesson
     window.addEventListener('storage', event => {
       if (event.key === 'dive-theme') syncTheme()
     })
@@ -477,6 +478,9 @@
   .embed header{flex:none;flex-wrap:nowrap;gap:8px;padding:10px 12px;margin:0}
   .embed #examples{flex:1;min-width:0;width:0}
   .embed #run{flex:none;white-space:nowrap}
+  .practice #examples{display:none}
+  .practice #run{flex:1;justify-content:center;min-height:42px}
+  .practice[data-theme="dark"] #run{color:#0a0f1d}
   .embed main{flex:1.25 1 0!important;height:auto!important;min-height:0;margin:0}
   .embed .pane{height:auto!important;min-height:0;flex:1}
   .embed #bottom{flex:1 1 0!important;height:auto!important;min-height:0;margin:0}
@@ -939,6 +943,10 @@ async function simulate(bytes, extra=[]){
 }
 
 let lastVCD=null;
+// The practice pages listen to this to know whether the testbench printed PASS (src/pages/PracticeProblem.jsx)
+function tellPage(compiled,out,design,testbench){
+  if(window.parent!==window) window.parent.postMessage({dive:'run',compiled,out:String(out).slice(0,20000),design,testbench},location.origin);
+}
 async function run(){
   const b=$('#run'); b.disabled=true;
   clearCon(); $('#dlvcd').style.display='none';
@@ -965,7 +973,7 @@ async function run(){
         if(orphan.length) log('Hint: extra tabs are not compiled on their own (see the command line above). '
           +'Add `include "'+orphan[0].name+'" at the top of '+designName()+' or '+tbName()+', or move the module into '+designName()+'. '
           +'Examples > "Multiple Files" shows how.','warn'); }
-      status('compile error'); show('console'); return; }
+      status('compile error'); show('console'); tellPage(false,e,d0,t0); return; }
     const warn=c.err.split('\n').filter(l=>!/system\.vpi|dynamic linking not enabled/.test(l)).join('\n');
     if(warn.trim()) log(warn,'warn');
     status('simulating&hellip;');
@@ -986,6 +994,7 @@ async function run(){
         +(s.vcd?(' vcd-parse='+fmt(tW)+' (vcd '+(s.vcd.length/1024>=1024?(s.vcd.length/1048576).toFixed(1)+' MB':Math.round(s.vcd.length/1024)+' KB')+')'):'')
         +' total='+fmt(tPP+tC+tS+tW)+' (incl. per-stage WASM init)','sys');
     status('done',true);
+    tellPage(true,s.out,d0,t0);
   }catch(e){ log('Engine error: '+(e&&e.message||e),'err'); status('error'); show('console'); }
   finally{ b.disabled=false; }
 }
@@ -1402,6 +1411,7 @@ loadFromHash();
 window.addEventListener('hashchange', loadFromHash);
 // used by the side panel (src/components/playground)
 window.diveLoad=loadFromHash;
+window.diveCode=()=>getDesign();
 window.diveChanged=()=>loadedPair===null ? !isPristine() : getDesign()+'\u0000'+getTB()!==loadedPair;
 
 /* auto-load on open: ?design=<url>&testbench=<url> */

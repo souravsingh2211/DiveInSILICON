@@ -25,13 +25,13 @@ function paint(code, kind) {
   return out
 }
 
-/** Code with Copy, and for RTL a button that opens it in the playground panel. run overrides what that button does. */
-export default function CodeBlock({ code, lang, title, name, run }) {
+/** Code with Copy, and for RTL a button that opens it in the playground panel. run overrides what that button does, plain leaves it out. */
+export default function CodeBlock({ code, lang, title, name, run, plain }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* clipboard blocked */ }
   }
-  const go = run || (isRtl(lang, code) && /\bmodule\b/.test(code) ? () => openPlayground(toPad(code, title)) : null)
+  const go = plain ? null : run || (isRtl(lang, code) && /\bmodule\b/.test(code) ? () => openPlayground(toPad(code, title)) : null)
   return (
     <div className="cb">
       <div className="cb-bar">

@@ -11,6 +11,8 @@ import CourseThumbnail from '../components/CourseThumbnail'
 import { SearchButton } from '../components/SearchButton'
 import { openChat } from '../components/chat'
 import { CATALOG } from '../catalog.data'
+import { PROBLEMS } from '../practice/list'
+import { TOOLKIT } from '../toolkit'
 
 const FEATURED = ['verilog-zero', 'sta', 'uvm'].map(id => COURSES.find(c => c.id === id))
 const pick = (kind, ids) => ids.map(id => CATALOG[kind].items.find(x => x.id === id))
@@ -333,6 +335,7 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
         <ul>
           <li><a href="/courses" onClick={e => go(onCourses, e)}>Courses</a></li>
           <li><a {...to('/roadmap')}>Roadmap</a></li>
+          <li><a {...to('/practice')}>Practice</a></li>
           <li><a href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Interview prep</a></li>
           <li><a href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>Projects</a></li>
           <li><a href="/internships" onClick={e => go(onNavigate && (() => onNavigate('/internships')), e)}>Internships</a></li>
@@ -367,7 +370,7 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
           <ul className="hm-facts">
             <li><b>{COURSES.length}</b> courses, {COURSES.filter(c => !c.pro).length} free</li>
             <li><b>{CATALOG.projects.items.length}</b> guided projects</li>
-            <li><b>1</b> Verilog simulator in your browser</li>
+            <li><b>{PROBLEMS.length}</b> RTL problems, checked in your browser</li>
           </ul>
           <p className="hm-hint hm-hint-mouse">Move your mouse over the chip to rotate it. Scroll the mouse wheel over it to pull its layers apart.</p>
           <p className="hm-hint hm-hint-touch">Tap the chip to pull its layers apart.</p>
@@ -418,10 +421,15 @@ export default function Home({ onLogin, onStart, onCourses, onNavigate }) {
 <h2>Your path to a VLSI job.</h2>
 <ol className="hm5-row">
 <li><span className="hm-n">1</span><b>Learn</b><small>Follow a course from the basics to advanced topics.</small></li>
-<li><span className="hm-n">2</span><b>Practise</b><small>Prepare with interview questions and RTL coding problems.</small></li>
+<li><span className="hm-n">2</span><b>Practise</b><small>Solve {PROBLEMS.length} RTL problems and take timed mock tests.</small></li>
 <li><span className="hm-n">3</span><b>Build</b><small>Turn what you learn into projects you can show.</small></li>
 <li><span className="hm-n">4</span><b>Apply</b><small>Use your projects and skills to apply for internships.</small></li>
 </ol>
+</section>
+<section className="hm-sec hm-rv" id="tools">
+<h2>Tools you will keep open.</h2>
+<p className="hm-lead">For the work around the lessons, from the first K-map to the first application. They are free, and most work without an account.</p>
+<ul className="hm-kit">{TOOLKIT.filter(t => t.to !== '/notes').map(t => <li key={t.to}><a {...to(t.to)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg><span><b>{t.title}</b><small>{t.text}</small></span></a></li>)}</ul>
 </section>
 <section className="hm-sec hm-rv">
 <p className="hm-kick">Popular courses</p>

@@ -108,7 +108,7 @@ export default function CourseDetail() {
         )}
 
         <h2 className="dt-h2">Modules</h2>
-        {waiting ? <p className="dt-note" role="status">{pro.error ? <>{pro.error} <button type="button" onClick={pro.retry}>Try again</button></> : 'Loading lessons…'}</p> : <StepList onLocked={() => nav('/pro')} idPrefix="m" items={mods} done={done} onToggle={user ? k => toggle(key, k) : null} markLabel="Mark complete" doneLabel="Completed" answerLabel="key points"
+        {waiting ? <p className="dt-note" role="status">{pro.error ? <>{pro.error} <button type="button" onClick={pro.retry}>Try again</button></> : 'Loading lessons…'}</p> : <StepList noteKey={key} onLocked={() => nav('/pro')} idPrefix="m" items={mods} done={done} onToggle={user ? k => toggle(key, k) : null} markLabel="Mark complete" doneLabel="Completed" answerLabel="key points"
           extra={c.stage === 'rtl' || c.id === 'rtl-practice' ? () => <button type="button" className="dt-btn" onClick={() => openPlayground()}>Open playground</button> : null} />}
 
         <p className="dt-note" style={{ marginTop: 18 }}>{stage.desc}</p>

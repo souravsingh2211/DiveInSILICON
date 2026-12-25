@@ -48,7 +48,7 @@ Errors:   `401` wrong current password, `400` Google or Microsoft account (no pa
 
 ## GET /api/progress   (protected)
 Success:  `{ "course:verilog-zero": [0, 1, 2], "project:p-uart": [0] }`
-          Keys are `<course|interview|project|internship>:<id>`; values are the indexes of finished steps
+          Keys are `<course|interview|project|internship|practice>:<id>`; values are the indexes of finished steps
           (course modules, questions, milestones, checklist items from `details.data.js`).
 
 ## PUT /api/progress/{item}   (protected)
@@ -58,6 +58,14 @@ Errors:   `422` unknown item format or a step outside 0-199
 
 ## DELETE /api/progress/{item}   (protected)
 Success:  `{ "item": "course:uvm", "steps": [] }`
+
+## GET /api/notes   (protected)
+Success:  `{ "course:uvm/2": "text" }`, the key is `<progress item>/<step>`
+
+## PUT /api/notes/{item}/{step}   (protected)
+Request:  `{ "text": "up to 4000 characters" }`   an empty text removes the note
+Success:  `{ "item": "course:uvm", "step": 2, "text": "..." }`
+Errors:   `422` unknown item, step or a longer text, `409` more than 1000 notes
 
 ## Pro (one-time purchase, Razorpay)
 `user.pro` in every auth response is true once a payment is confirmed.

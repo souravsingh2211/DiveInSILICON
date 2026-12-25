@@ -8,7 +8,7 @@ const Ctx = createContext(null)
 export const useProgress = () => useContext(Ctx)
 
 // key for an item, e.g. itemKey('projects', 'p-alu') -> 'project:p-alu'
-const PREFIX = { courses: 'course', interview: 'interview', projects: 'project', internships: 'internship' }
+const PREFIX = { courses: 'course', interview: 'interview', projects: 'project', internships: 'internship', practice: 'practice' }
 export const itemKey = (kind, id) => `${PREFIX[kind]}:${id}`
 
 const EMPTY = {}

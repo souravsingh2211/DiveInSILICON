@@ -1,0 +1,43 @@
+.cr .rs .tl{display:block}
+.cr .rs .rs-tip{margin-top:14px}
+.cr .rs-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:24px;margin-top:28px}
+.cr .rs-from{margin-bottom:22px;padding:16px;border-radius:16px;background:rgba(13,138,114,.12);font-size:14px}
+.cr .rs-from .dt-btn{height:auto;min-height:34px;padding:6px 14px;white-space:normal;text-align:left}
+.cr .rs-group{min-width:0;padding:0;border:0}
+.cr .rs-group+.rs-group{margin-top:26px;padding-top:22px;border-top:1px solid rgba(14,27,51,.12)}
+.cr .rs-group legend{float:left;width:100%;padding:0 0 12px;font:800 19px var(--D)}
+.cr .rs-group legend+*{clear:both}
+.cr .rs-group>.dt-btn{margin-top:14px}
+.cr .rs .tl-in{align-items:start;margin-top:12px}
+.cr .rs .rs-wide{grid-template-columns:minmax(0,1fr)}
+.cr .rs .tl-in label:has(textarea){grid-column:1/-1}
+.cr .rs textarea{width:100%;padding:10px 13px;border:1px solid rgba(14,27,51,.2);border-radius:12px;background:rgba(255,255,255,.65);color:var(--ink);font:400 15px/1.5 var(--T);resize:vertical;field-sizing:content;max-height:340px}
+.cr .rs-row+.rs-row{margin-top:18px;padding-top:6px;border-top:1px dashed rgba(14,27,51,.18)}
+.cr .rs-right{position:sticky;top:16px;display:grid;gap:20px;min-width:0}
+.cr .rs-checks{display:grid;gap:9px;margin-top:14px;padding:0;list-style:none}
+.cr .rs-checks li{display:flex;gap:11px;font-size:14.5px;line-height:1.4}
+.cr .rs-checks .pl-tick{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid rgba(14,27,51,.35);border-radius:50%}
+.cr .rs-checks .pl-tick svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3}
+.cr .rs-checks .is-ok .pl-tick{background:#0d8a72;border-color:#0d8a72}
+/* The sheet scales with its width: 1cqw is 2.1 mm, so the preview breaks lines like the printed page */
+.cr .rs-right{container-type:inline-size}
+.cr .rs-paper{min-height:141.4cqw;padding:5.71cqw;background:#fff;color:#111;box-shadow:0 18px 44px rgba(30,60,140,.16);font:400 1.68cqw/1.42 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
+.cr .rs-paper header{text-align:center}
+.cr .rs-paper h1{margin:0;font:700 2.1em/1.2 Arial,Helvetica,sans-serif;letter-spacing:0}
+.cr .rs-paper .rs-role{font-size:1.1em}
+.cr .rs-paper h2{margin:1.15em 0 .35em;padding-bottom:.15em;border-bottom:1px solid #444;font:700 1.12em/1.3 Arial,Helvetica,sans-serif}
+.cr .rs-paper ul{margin:.15em 0 0;padding-left:1.4em}
+.cr .rs-paper .rs-item+.rs-item{margin-top:.6em}
+.cr .rs-line{display:flex;justify-content:space-between;gap:1.5em}
+.cr .rs-line span:last-child{flex:none}
+.cr .rs-empty{padding-top:40cqw;text-align:center;font-size:15px;color:#555}
+@media (max-width:980px){.cr .rs-two{grid-template-columns:minmax(0,1fr)}.cr .rs-right{position:static}}
+@media (max-width:420px){.cr .rs .tl-in{grid-template-columns:minmax(0,1fr)}}
+:root[data-theme="dark"] .cr .rs textarea{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+:root[data-theme="dark"] .cr :is(.rs-group+.rs-group,.rs-row+.rs-row){border-color:rgba(255,255,255,.16)}
+:root[data-theme="dark"] .cr .rs-checks .pl-tick{border-color:rgba(255,255,255,.4)}
+@media print{
+  .cr .rs-two,.cr .rs-right{display:block;margin:0;position:static;container-type:normal}
+  .cr .rs-paper{min-height:0;padding:0;box-shadow:none;font-size:10pt}
+  .cr .rs-paper .rs-item,.cr .rs-paper h2{break-inside:avoid}.cr .rs-paper h2{break-after:avoid}
+}

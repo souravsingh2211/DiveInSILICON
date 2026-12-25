@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { useProgress, itemKey } from '../ProgressContext'
 import { api } from '../api'
@@ -7,8 +7,12 @@ import { STAGES, COURSES } from '../courses.data'
 import { CATALOG } from '../catalog.data'
 import { MODULES, STEPS } from '../details.data'
 import { isLocked, PRO_COURSES } from '../billing'
+import { PROBLEMS } from '../practice/list'
+import { usePractice } from '../practice/usePractice'
 import PromoBanner from '../components/PromoBanner'
 import { Badges, DailyQuestion, GoalCard, LevelCard, WhatsNew, levelOf } from './DashboardExtras'
+import { PlanCard } from './Planner'
+import { TOOLKIT } from '../toolkit'
 import TopNav from '../TopNav'
 import './Courses.css'
 import './Catalog.css'
@@ -113,6 +117,7 @@ export default function Dashboard() {
   const nav = useNavigate()
   const { courses, others, all, ready } = useLearning()
   const activity = useActivity(map)
+  const { solved } = usePractice()
   const [now] = useState(() => new Date())
   const first = (user?.name || '').split(' ')[0] || 'there'
   const hour = now.getHours()
@@ -150,12 +155,14 @@ export default function Dashboard() {
   const ideas = [nextCourse, nextProject, nextBank].filter(Boolean)
 
   // Banners at the top: the most useful next thing first
+  const nextProblem = PROBLEMS.find(p => !solved.includes(p.n))
   const banners = [
+    nextProblem && { id: 'rtl', kicker: 'RTL practice', title: solved.length ? `Next problem: ${nextProblem.title}` : 'Write your first module', text: `${solved.length} of ${PROBLEMS.length} problems solved. The simulator checks your code.`, cta: 'Solve it', to: `/practice/${nextProblem.id}`, tone: 'blue', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5' },
     !user?.pro && { id: 'pro', kicker: 'Pro', title: `${PRO_COURSES.length} advanced courses, one payment`, text: 'UVM, STA, physical design, DFT and more. Read the first module of each for free.', cta: 'See Pro', to: '/pro', tone: 'plum', icon: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z' },
     { id: 'cards', kicker: 'Quick revision', title: 'Five minutes of flashcards', text: `${qDone} of ${qTotal} interview questions practised so far. Flip a few more.`, cta: 'Start flashcards', to: '/flashcards', tone: 'teal', icon: 'M7 7h13v13H7zM4 16V4h12' },
     nextProject && { id: 'build', kicker: 'Build something', title: nextProject.title, text: `${nextProject.blurb} ${nextProject.meta[0]}.`, cta: 'Open project', to: nextProject.href, tone: 'blue', icon: CATALOG.projects.icon },
   ].filter(Boolean)
-  const level = levelOf(all)
+  const level = levelOf(all, solved)
 
   const stages = STAGES.map((s, i) => {
     const cs = courses.filter(c => c.stage === s.id)
@@ -203,6 +210,7 @@ export default function Dashboard() {
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic dbx-ic-fire" aria-hidden="true">🔥</span><b>{streak}</b><small>day streak{best > streak ? ` · best ${best}` : ''}</small></div>
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">📘</span><b>{doneModules}</b><small>modules done</small></div>
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">💬</span><b>{qDone}<i>/{qTotal}</i></b><small>interview questions</small></div>
+          <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">💻</span><b>{solved.length}<i>/{PROBLEMS.length}</i></b><small>RTL problems</small></div>
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">🛠️</span><b>{msDone}</b><small>project milestones</small></div>
           <div className="dbx-stat dt-glass" data-tilt="subtle"><span className="dbx-ic" aria-hidden="true">🎓</span><b>{finished.length}</b><small>{finished.length === 1 ? 'certificate' : 'certificates'}</small></div>
         </section>
@@ -211,6 +219,14 @@ export default function Dashboard() {
           <DailyQuestion now={now} />
           <LevelCard level={level} />
           <GoalCard steps={weekSteps} />
+        </div>
+
+        <div className="dbx-two">
+          <PlanCard now={now} />
+          <section className="dbx-card dt-glass" aria-labelledby="h-kit">
+            <div className="dbx-card-h"><h2 id="h-kit">Your tools</h2></div>
+            <ul className="dx-kit">{TOOLKIT.map(t => <li key={t.to}><Link to={t.to}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.title}</Link></li>)}</ul>
+          </section>
         </div>
 
         <div className="dbx-two">
@@ -283,7 +299,7 @@ export default function Dashboard() {
           </section>
         )}
 
-        <Badges all={all} best={best} />
+        <Badges all={all} best={best} solved={solved} />
 
         {/* practice, projects, internships */}
         {ready && startedOther.length > 0 && (

@@ -68,6 +68,8 @@ export default function Footer({ onStart, onCourses, onLogin, onHome, onNavigate
             <li><a href="/courses" onClick={e => go(onCourses, e)}>Courses</a></li>
             <li><a {...to('/roadmap')}>Roadmap</a></li>
             <li><a href="/interview" onClick={e => go(onNavigate && (() => onNavigate('/interview')), e)}>Interview prep</a></li>
+            <li><a {...to('/practice')}>RTL practice</a></li>
+            <li><a {...to('/quiz')}>Mock test</a></li>
             <li><a {...to('/flashcards')}>Flashcards</a></li>
             <li><a {...to('/pro')}>Pro</a></li>
             <li><a href="/projects" onClick={e => go(onNavigate && (() => onNavigate('/projects')), e)}>Projects</a></li>
@@ -77,6 +79,19 @@ export default function Footer({ onStart, onCourses, onLogin, onHome, onNavigate
               <li><a href="/login" onClick={e => go(onLogin, e)}>Log in</a></li>
               <li><a href="/signup" onClick={e => go(onStart, e)}>Sign up</a></li>
             </>}
+          </ul>
+        </div>
+
+        <div role="navigation" aria-label="Tools">
+          <h3 className="ft-ct">Tools</h3>
+          <ul className="ft-list">
+            <li><a {...to('/lab')}>Design lab</a></li>
+            <li><a {...to('/planner')}>Study planner</a></li>
+            <li><a {...to('/resume')}>Resume builder</a></li>
+            <li><a {...to('/cheatsheets')}>Cheat sheets</a></li>
+            <li><a {...to('/tools')}>Calculators</a></li>
+            <li><a {...to('/glossary')}>Glossary</a></li>
+            <li><a {...to('/notes')}>My notes</a></li>
           </ul>
         </div>
 

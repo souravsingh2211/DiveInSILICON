@@ -101,8 +101,16 @@ export default function Catalog({ kind }) {
       )}
 
       {kind === 'interview' && (
-        <div className="pb-page"><PromoBanner label="Flashcards" slides={[
+        <div className="pb-page"><PromoBanner label="Ways to practise" slides={[
           { id: 'cards', kicker: 'Quick revision', title: 'Got five minutes? Flip some cards.', text: 'Every question bank as flashcards. The ones you miss come back.', cta: 'Start flashcards', to: '/flashcards', tone: 'teal', icon: 'M7 7h13v13H7zM4 16V4h12' },
+          { id: 'quiz', kicker: 'Mock test', title: 'Ten questions, ten minutes.', text: 'Practise the screening round, with a reason for every answer.', cta: 'Take a test', to: '/quiz', tone: 'blue', icon: 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16M12 8v4l3 2' },
+          { id: 'rtl', kicker: 'RTL coding', title: 'Write Verilog until it passes.', text: 'Design problems with hints, model solutions and automatic checking.', cta: 'Open practice', to: '/practice', tone: 'plum', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5' },
+        ]} /></div>
+      )}
+      {kind === 'internships' && (
+        <div className="pb-page"><PromoBanner label="Before you apply" slides={[
+          { id: 'resume', kicker: 'Resume builder', title: 'One page that shows what you built.', text: 'Fill it in, follow the checklist and save it as a PDF. It stays in your browser.', cta: 'Build my resume', to: '/resume', tone: 'blue', icon: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4' },
+          { id: 'plan', kicker: 'Study planner', title: 'Know what to do every week.', text: 'Choose a role and your free hours, and get a plan with dates.', cta: 'Make a plan', to: '/planner', tone: 'teal', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
         ]} /></div>
       )}
 

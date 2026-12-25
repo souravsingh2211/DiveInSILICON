@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { COURSES } from '../courses.data'
 import { CATALOG } from '../catalog.data'
+import { PROBLEMS } from '../practice/list'
 import { OPEN_SEARCH } from './search'
 import './SearchPalette.css'
 
@@ -15,6 +16,19 @@ const BASE = [
   ...Object.entries(CATALOG).flatMap(([kind, cfg]) => cfg.items.map(x => ({
     title: x.title, sub: x.blurb, text: `${x.tag} ${x.skills.join(' ')}`, kind: KIND_LABEL[kind], href: `${KIND_PATH[kind]}/${x.id}`, rank: 3,
   }))),
+  ...PROBLEMS.map(p => ({ title: p.title, sub: `${p.topic}, ${p.level.toLowerCase()}`, text: `${p.id} verilog rtl coding problem exercise`, kind: 'Problem', href: `/practice/${p.id}`, rank: 1 })),
+  { title: 'RTL practice', sub: `${PROBLEMS.length} problems, checked in your browser.`, text: 'coding verilog problems exercise hdlbits leetcode', kind: 'Page', href: '/practice', rank: 3 },
+  { title: 'Timed mock test', sub: 'Ten questions in ten minutes.', text: 'quiz mcq exam aptitude screening', kind: 'Page', href: '/quiz', rank: 2 },
+  { title: 'Calculators', sub: 'Slack, FIFO depth, power, baud rate, MTBF, number formats.', text: 'tools setup hold timing hex binary gray converter', kind: 'Page', href: '/tools', rank: 2 },
+  { title: 'Glossary', sub: 'VLSI words in plain English.', text: 'dictionary meaning terms definition', kind: 'Page', href: '/glossary', rank: 2 },
+  { title: 'Design lab', sub: 'K-map solver, state machine builder, CMOS gates.', text: 'karnaugh map kmap boolean minimise fsm sequence detector transistor nand nor visualizer', kind: 'Page', href: '/lab', rank: 2 },
+  { title: 'K-map solver', sub: 'Smallest expression for up to four inputs.', text: 'karnaugh map kmap sop pos boolean minimise', kind: 'Tool', href: '/lab?tool=kmap', rank: 1 },
+  { title: 'State machine builder', sub: 'Moore and Mealy machines, with the Verilog.', text: 'fsm sequence detector state diagram', kind: 'Tool', href: '/lab?tool=fsm', rank: 1 },
+  { title: 'CMOS gate viewer', sub: 'See which transistors conduct.', text: 'nand nor aoi oai pull-up pull-down logical effort', kind: 'Tool', href: '/lab?tool=cmos', rank: 1 },
+  { title: 'Study planner', sub: 'A plan for every week.', text: 'schedule timetable calendar weekly goal', kind: 'Page', href: '/planner', rank: 2 },
+  { title: 'Resume builder', sub: 'One page, for VLSI roles.', text: 'cv job internship pdf', kind: 'Page', href: '/resume', rank: 2 },
+  { title: 'Cheat sheets', sub: 'Verilog, SystemVerilog, UVM, timing, CMOS, Linux.', text: 'reference syntax formula print pdf revision sdc tcl vim git', kind: 'Page', href: '/cheatsheets', rank: 2 },
+  { title: 'My notes', sub: 'Everything you wrote next to a lesson.', text: 'note notebook', kind: 'Page', href: '/notes', rank: 2 },
   { title: 'Study roadmap', sub: 'A step-by-step plan from basics to job-ready.', text: 'plan path start beginner', kind: 'Page', href: '/roadmap', rank: 2 },
   { title: 'Verilog Playground', sub: 'Write and simulate Verilog in the browser.', text: 'simulator code run waveform', kind: 'Page', href: '/playground', rank: 2 },
   { title: 'Dashboard', sub: 'Your progress and account.', text: 'progress account profile password', kind: 'Page', href: '/dashboard', rank: 2 },
@@ -27,10 +41,11 @@ const BASE = [
 
 // Lessons, questions and milestones come from the larger details file, loaded on first open.
 async function loadSteps() {
-  const { MODULES, STEPS } = await import('../details.data')
+  const [{ MODULES, STEPS }, { GLOSSARY }] = await Promise.all([import('../details.data'), import('../practice/glossary.data')])
   const all = Object.values(CATALOG).flatMap(c => c.items)
   const where = id => (id.startsWith('i-') ? '/interview/' : id.startsWith('p-') ? '/projects/' : '/internships/') + id
   return [
+    ...GLOSSARY.map(([t, , d]) => ({ title: t, sub: d, text: '', kind: 'Word', href: `/glossary?q=${encodeURIComponent(t)}`, rank: 0 })),
     ...Object.entries(MODULES).flatMap(([cid, steps]) => steps.map(s => ({
       title: s.t, sub: COURSES.find(c => c.id === cid)?.title, text: s.d, kind: 'Lesson', href: `/courses/${cid}`, rank: 1,
     }))),

@@ -59,7 +59,7 @@ Without an AI key, or when the free quota runs out, Sili answers from the site's
 ```
 backend/
   main.py              app, CORS, routers
-  models.py            User, Progress, SocialAccount, ActivityDay, ContactMessage, Purchase
+  models.py            User, Progress, SocialAccount, ActivityDay, Note, ContactMessage, Purchase
   pro.py               which courses are Pro, price, who has access
   content/pro_modules.json  short lesson text of the Pro courses (never put this in frontend/)
   content/lessons/*.md      full lessons of the Pro courses, one `## module title` section per module
@@ -70,6 +70,7 @@ backend/
   routers/progress.py  per-user progress (steps done per course or item)
   routers/chat.py      Sili assistant (Gemini or OpenAI, streamed)
   routers/billing.py   Razorpay order, verify and webhook
+  routers/notes.py     a learner's own notes per step
   routers/contact.py   Contact page messages, saved in the contact_messages table
 frontend/src/
   App.jsx              routes (pages are loaded on demand)
@@ -78,6 +79,11 @@ frontend/src/
   details.data.js      short lesson text, questions with answers, milestones, checklists
   lessons/*.md         full lessons of the free courses, one `## module title` section per module
   practice.data.js     coding questions with a checking testbench and a solution
+  practice/            RTL problems, mock test questions, glossary, calculator formulas
+  lab/                 K-map, state machine and CMOS logic behind the design lab
+  planner/             role paths and the weekly plan
+  resume/, sheets/     resume checks and texts, cheat sheets
+  toolkit.js           the tool links on the home page and dashboard
   courseVideos.data.js YouTube links per course
   pages/               one file per page
   components/          Sili chatbot, Ctrl+K search
@@ -89,6 +95,8 @@ To show something new in the strip at the top of the site, add an entry to `fron
 Project packages (RTL, testbench, FPGA files, parts list) live in `frontend/project-packages/<project id>/`. `project.json` describes the files and the hardware. The project page, its README, BOM.csv, build scripts and ZIP are all made from it.
 
 Code in lessons gets a **Try it** button that opens the playground panel next to the page. Put the design first and a testbench module whose name starts with `tb` last, in the same code block.
+
+To add a practice problem, add a line to `frontend/src/practice/list.js` with the next free `n` (never reuse one, progress is saved under it) and its text, testbench and solution to `problems.js`. The testbench must print `PASS` for the solution and `FAILED` for the starter.
 
 To add or edit course content, change the `*.data.js` files. Pages, search and Sili's offline answers all read from them.
 

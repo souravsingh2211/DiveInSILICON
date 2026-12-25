@@ -1,0 +1,8 @@
+/* Printing the resume or a cheat sheet: only the element with .print-me stays on the page */
+@media print{
+  @page{size:A4;margin:12mm}
+  :root:has(.print-me) body{background:#fff!important}
+  :root:has(.print-me) #root>*:not(:has(.print-me)),:root:has(.print-me) .cr-nav,:root:has(.print-me) .no-print{display:none!important}
+  .cr:has(.print-me){min-height:0;overflow:visible;background:#fff!important}
+  .cr:has(.print-me) main{max-width:none!important;margin:0!important;padding:0!important}
+}

@@ -12,6 +12,7 @@ from routers.social import router as social_router
 from routers.chat import router as chat_router
 from routers.billing import router as billing_router
 from routers.contact import router as contact_router
+from routers.notes import router as notes_router
 
 load_dotenv()
 Base.metadata.create_all(bind=engine)
@@ -33,6 +34,7 @@ app.include_router(social_router)
 app.include_router(chat_router)
 app.include_router(contact_router)
 app.include_router(billing_router)
+app.include_router(notes_router)
 
 
 @app.get("/")

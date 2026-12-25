@@ -12,7 +12,7 @@ from routers.auth import current_user
 
 router = APIRouter(prefix="/api/progress")
 
-ITEM_RE = re.compile(r"^(course|interview|project|internship):[a-z0-9-]{1,60}$")
+ITEM_RE = re.compile(r"^(course|interview|project|internship|practice):[a-z0-9-]{1,60}$")
 MAX_STEP = 200
 
 

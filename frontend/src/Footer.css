@@ -14,7 +14,7 @@ position:relative;height:100vh;height:100svh;background:transparent;overflow:hid
 color:rgb(232 234 250 / .4);background:linear-gradient(to bottom,rgb(255 255 255 / .78),rgb(214 218 246 / .36) 48%,rgb(255 255 255 / .62));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 filter:drop-shadow(0 calc(-1 * var(--u)) 0 rgb(255 255 255 / .55)) drop-shadow(0 0 calc(18 * var(--u)) rgb(190 200 255 / .45))}
 .ft-fog{position:absolute;inset:auto 0 0;z-index:2;height:17%;pointer-events:none;background:linear-gradient(to top,var(--mist) 0%,rgb(226 227 241 / .6) 30%,rgb(226 227 241 / 0) 100%)}
-.ft-content{position:relative;z-index:3;display:grid;grid-template-columns:calc(440 * var(--u)) calc(240 * var(--u)) calc(240 * var(--u)) 1fr;align-items:start;width:calc(1440 * var(--u));margin:0 auto;padding:calc(86 * var(--u)) calc(100 * var(--u)) 0 calc(160 * var(--u))}
+.ft-content{position:relative;z-index:3;display:grid;grid-template-columns:calc(420 * var(--u)) repeat(4,1fr);column-gap:calc(18 * var(--u));align-items:start;width:calc(1440 * var(--u));margin:0 auto;padding:calc(86 * var(--u)) calc(100 * var(--u)) 0 calc(160 * var(--u))}
 .ft-logo{display:inline-flex;align-items:center;gap:calc(10 * var(--u));font-size:calc(17 * var(--u));font-weight:500;letter-spacing:-0.02em}
 .ft-mark{position:relative;display:block;width:calc(30 * var(--u));height:calc(30 * var(--u));border-radius:calc(8 * var(--u));background:linear-gradient(to bottom,#2b2b2b,#0a0a0a 55%);box-shadow:0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / .25)}
 .ft-mark::after{content:"";position:absolute;left:13%;right:13%;bottom:14%;height:19%;border-radius:999px;background:#fff}
@@ -37,8 +37,8 @@ filter:drop-shadow(0 calc(-1 * var(--u)) 0 rgb(255 255 255 / .55)) drop-shadow(0
 .ft-list a:hover{opacity:.55}
 @media (min-width:768px) and (max-width:1023px){
 &{--u:min(100vw / 1040, 100svh / 672)}
-.ft-content{grid-template-columns:calc(400 * var(--u)) calc(190 * var(--u)) calc(210 * var(--u)) 1fr;width:calc(1040 * var(--u));padding:calc(64 * var(--u)) calc(40 * var(--u)) 0}
-.ft-text{max-width:calc(350 * var(--u))}
+.ft-content{grid-template-columns:calc(320 * var(--u)) repeat(4,1fr);column-gap:calc(14 * var(--u));width:calc(1040 * var(--u));padding:calc(64 * var(--u)) calc(40 * var(--u)) 0}
+.ft-text{max-width:calc(300 * var(--u))}
 .ft-word{bottom:calc(10 * var(--u))}
 }
 @media (max-width:767px){

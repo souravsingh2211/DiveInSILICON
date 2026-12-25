@@ -81,10 +81,10 @@ export default function ItemDetail({ kind }) {
 
         {kind === 'projects' && hasPackage(c.id) && <Suspense fallback={null}><ProjectPackage id={c.id} title={c.title} /></Suspense>}
 
-        {PRACTICE[c.id] && <p className="dt-note" style={{ marginTop: 18 }}>Solve it here opens an empty module and a testbench that prints PASS when your answer is right. Try before you open the solution.</p>}
+        {PRACTICE[c.id] && <p className="dt-note" style={{ marginTop: 18 }}>Solve it here opens an empty module and a testbench that prints PASS when your answer is right. Try before you open the solution. <button type="button" onClick={() => nav('/practice')}>More problems in RTL practice</button></p>}
 
         <h2 className="dt-h2">{list.h}</h2>
-        <StepList items={items} done={done} onToggle={user ? k => toggle(key, k) : null} markLabel={list.mark} doneLabel={list.done} />
+        <StepList noteKey={key} items={items} done={done} onToggle={user ? k => toggle(key, k) : null} markLabel={list.mark} doneLabel={list.done} />
 
         {rel && (
           <>

@@ -235,3 +235,20 @@ h1{font:800 clamp(38px,5.2vw,68px)/1.02 var(--D);letter-spacing:-.02em}
 .hm nav:before,.cr .cr-nav:before{content:"";position:absolute;z-index:-1;inset:0 -100vw;background:rgba(243,246,251,.985);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 :root[data-theme="dark"] :is(.hm nav,.cr .cr-nav):before{background:rgba(10,15,29,.985)}
 .hm .hm6-cols [id]{scroll-margin-top:90px}
+/* eight links have to fit on one line on small laptops and tablets */
+.hm nav li,.cr .cr-nav .cr-links button,:is(.hm,.cr) :is(.hm-pill,.cr-pill){white-space:nowrap}
+@media (min-width:901px){.cr .cr-nav .cr-links{flex-wrap:nowrap}}
+@media (max-width:1180px){.hm nav ul,.cr .cr-nav .cr-links{gap:clamp(4px,1.1vw,16px);font-size:13px}.cr .cr-nav .cr-links button{padding-inline:3px;font-size:13px}.hm nav,.cr .cr-nav{padding-inline:20px;gap:12px}.cr .cr-nav .tt-right{flex:none}}
+
+/* tools */
+.hm-kit{display:grid;grid-template-columns:repeat(6,1fr);gap:0 36px;margin-top:30px;padding:0;list-style:none}
+.hm-kit li{grid-column:span 2;border-top:1px solid rgba(14,27,51,.14)}
+.hm-kit li:nth-child(n+4){grid-column:span 3}
+.hm-kit a{display:flex;gap:18px;padding:22px 4px;color:var(--ink);text-decoration:none}
+.hm-kit svg{flex:none;width:32px;height:32px;fill:none;stroke:var(--blue);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hm-kit b{display:block;font:800 20px/1.2 var(--D)}
+.hm-kit a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.hm-kit small{display:block;margin-top:6px;font-size:14.5px;line-height:1.5;opacity:.78}
+:root[data-theme="dark"] .hm-kit li{border-color:rgba(255,255,255,.16)}
+@media (max-width:900px){.hm-kit{grid-template-columns:repeat(2,1fr)}.hm-kit li,.hm-kit li:nth-child(n+4){grid-column:span 1}}
+@media (max-width:560px){.hm-kit{grid-template-columns:1fr}}

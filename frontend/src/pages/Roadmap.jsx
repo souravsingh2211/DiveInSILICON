@@ -5,18 +5,11 @@ import { useProgress, itemKey } from '../ProgressContext'
 import { STAGES, COURSES } from '../courses.data'
 import { MODULES } from '../details.data'
 import { CATALOG } from '../catalog.data'
+import { PATHS } from '../planner/paths'
 import TopNav from '../TopNav'
 import './Courses.css'
 import './Pro.css'
 import './Roadmap.css'
-
-const PATHS = [
-  { id: 'all', label: 'Complete VLSI', description: 'Full journey through every course and lesson topic, in a beginner-friendly order.' },
-  { id: 'rtl', label: 'RTL Design', description: 'Build digital and RTL foundations, then practise design, synthesis, timing, and interviews.', courses: ['cmos-basics', 'digital-for-vlsi', 'verilog-zero', 'advanced-rtl', 'sv-verification', 'synthesis', 'sta', 'rtl-practice', 'vlsi-interview'] },
-  { id: 'verification', label: 'Verification', description: 'Learn enough RTL to understand the DUT, then build up from testbenches to reusable UVM.', courses: ['cmos-basics', 'digital-for-vlsi', 'verilog-zero', 'advanced-rtl', 'sv-verification', 'uvm', 'synthesis', 'sta', 'vlsi-interview'] },
-  { id: 'physical', label: 'Physical Design', description: 'Connect digital foundations and constraints to timing, implementation, low power, and test.', courses: ['cmos-basics', 'digital-for-vlsi', 'verilog-zero', 'synthesis', 'sta', 'pd-flow', 'low-power', 'dft', 'vlsi-interview'] },
-  { id: 'analog', label: 'Analog + DFT', description: 'Start with device and circuit fundamentals, then follow the analog and test-design topics.', courses: ['cmos-basics', 'digital-for-vlsi', 'verilog-zero', 'synthesis', 'sta', 'dft', 'analog-ic', 'vlsi-interview'] },
-]
 
 const ROADMAP = [
   { stage: 'foundations', courseIds: ['cmos-basics', 'digital-for-vlsi'], goal: 'Understand the devices and logic that every digital design is built from.', practice: 'Draw a CMOS inverter, simplify a Boolean expression, and sketch a small FSM.', projects: [] },
@@ -94,6 +87,7 @@ export default function Roadmap() {
             {PATHS.map(item => <button key={item.id} type="button" aria-pressed={pathId === item.id} className={pathId === item.id ? 'rm-tab rm-active' : 'rm-tab'} onClick={() => setPathId(item.id)}>{item.label}</button>)}
           </div>
           <p className="rm-path-desc">{path.description}</p>
+          <p className="rm-path-desc rm-plan"><button type="button" className="cr-pill" onClick={() => nav(`/planner?path=${path.id}`)}>Turn this into a weekly plan</button></p>
         </section>
 
         <section className="rm-timeline" aria-label={`${path.label} course sequence`}>

@@ -3,6 +3,8 @@
 import { COURSES, STAGES } from '../courses.data'
 import { CATALOG } from '../catalog.data'
 import { MODULES, STEPS } from '../details.data'
+import { PROBLEMS } from '../practice/list'
+import { GLOSSARY } from '../practice/glossary.data'
 
 const STOP = new Set(('a an the is are was were be to of in on for and or with what which who how why when where do does did can could ' +
   'should would will i me my you your it its this that these those please tell explain about between vs versus give some any ' +
@@ -26,6 +28,7 @@ const DOCS = [
   ...Object.entries(STEPS).flatMap(([key, steps]) => steps.map(st => ({
     t: st.t, d: st.d, a: st.a, href: itemPath(key), from: titleOf(key),
   }))),
+  ...GLOSSARY.map(([t, , d]) => ({ t, d, href: `/glossary?q=${encodeURIComponent(t)}`, from: 'the glossary' })),
 ].map(doc => ({ ...doc, tw: new Set(words(doc.t)), bw: new Set(words(`${doc.d} ${doc.a || ''}`)) }))
 
 const COURSE_DOCS = COURSES.map(c => ({ c, w: new Set(words(`${c.title} ${c.skills.join(' ')} ${c.blurb}`)) }))
@@ -70,6 +73,34 @@ export function localAnswer(question) {
 
   if (/^\s*(hi|hii+|hello|hey|namaste|namaskar|hola|yo)\b[\s!.?]*$/.test(q)) {
     return 'Hi! I can point you to the right course, project, interview questions or internship track on DiveInSILICON. Try asking:\n\n- Where should I start with VLSI?\n- What is setup time?\n- Suggest a beginner Verilog project'
+  }
+  if (has(q, 'quiz', 'mcq', 'mock test', 'online test')) {
+    return 'Take a [timed mock test](/quiz): ten questions in ten minutes, mixed or on one topic, with an explanation for every answer.'
+  }
+  if (has(q, 'k-map', 'kmap', 'karnaugh', 'k map')) {
+    return 'The [K-map solver](/lab?tool=kmap) takes up to four inputs, draws the groups and gives the smallest expression with its Verilog. It can also give you a map to solve and check your answer.'
+  }
+  if (has(q, 'sequence detector', 'state machine builder', 'fsm builder')) {
+    return 'Use the [state machine builder](/lab?tool=fsm): type a pattern such as 1011, choose Moore or Mealy, step through it bit by bit and copy the Verilog.'
+  }
+  if (has(q, 'resume', 'cv')) {
+    return 'The [resume builder](/resume) makes a one-page resume for VLSI roles, with a checklist. It stays in your browser, and you save it as a PDF.'
+  }
+  if (has(q, 'cheat sheet', 'cheatsheet', 'formula sheet')) {
+    return 'There are printable [cheat sheets](/cheatsheets) for Verilog, SystemVerilog, UVM, timing and SDC, CMOS and digital logic, and Linux with Vim and Tcl.'
+  }
+  if (has(q, 'planner', 'study plan', 'timetable', 'time table', 'schedule')) {
+    return 'The [study planner](/planner) turns your goal, weekly hours and start date into a list for every week. You can add it to your calendar.'
+  }
+  if (has(q, 'my notes', 'take notes', 'write notes')) {
+    return 'Choose “Add a note” next to any lesson, interview question or RTL problem. All of them are collected under [My notes](/notes).'
+  }
+  if (has(q, 'calculator', 'calculate', 'converter', 'fifo depth')) {
+    return 'The [calculators](/tools) work out setup and hold slack, FIFO depth, power, UART baud rate and synchroniser MTBF, and convert numbers between decimal, hex, binary and Gray code.'
+  }
+  if (has(q, 'practice', 'practise', 'coding', 'hdlbits', 'problem') && !has(q, 'interview', 'project')) {
+    const want = level(q), rows = PROBLEMS.filter(p => (want ? p.level === { Beginner: 'Easy', Intermediate: 'Medium', Advanced: 'Hard' }[want] : p.level === 'Easy')).slice(0, 5)
+    return `[RTL practice](/practice) has ${PROBLEMS.length} problems that are checked in your browser. You could try:\n\n${list(rows.map(p => `[${p.title}](/practice/${p.id}) (${p.level})`))}`
   }
   if (has(q, 'playground', 'simulat', 'run verilog', 'compile', 'waveform')) {
     return 'You can write and run Verilog in the browser in the [Verilog Playground](/playground): write a design and a testbench, run it, and check the output and waveform.'

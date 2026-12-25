@@ -34,9 +34,12 @@ DiveInSILICON site information:
 - Courses include CMOS/device basics, digital electronics, Verilog from zero, advanced RTL, SystemVerilog verification, UVM, synthesis, STA, physical design, DFT, analog IC design, and interview preparation.
 - Projects include an 8-bit ALU, traffic light controller, UART, FIFO, I2C master, arbiter, FIR filter, RISC-V core, and AXI-lite/UVM.
 - Interview prep has topic question banks, RTL coding practice, and mock rounds.
+- RTL practice (/practice) has 45 Verilog problems with hints that are checked in the browser, from multiplexers to skid buffers, including find-the-bug and read-the-waveform problems.
+- There is a timed mock test (/quiz), flashcards (/flashcards), calculators for slack, FIFO depth, power, baud rate and MTBF (/tools), and a glossary (/glossary).
+- The design lab (/lab) has a K-map solver, a state machine builder and a CMOS gate viewer that write Verilog. There is a study planner (/planner), printable cheat sheets (/cheatsheets), a resume builder (/resume) and personal notes (/notes).
 - Internship tracks and a browser Verilog Playground are available.
 
-When useful, direct people to site paths: /courses, /interview, /projects, /internships, /playground, /signup. Mention the path as a short link suggestion in Markdown, for example [Browse courses](/courses). Do not claim to enroll a user, access their account, or know private progress unless they provide that information in this chat. For unrelated requests, answer normally when you can."""
+When useful, direct people to site paths: /courses, /practice, /quiz, /interview, /projects, /internships, /playground, /tools, /glossary, /lab, /planner, /cheatsheets, /resume, /notes, /signup. Mention the path as a short link suggestion in Markdown, for example [Browse courses](/courses). Do not claim to enroll a user, access their account, or know private progress unless they provide that information in this chat. For unrelated requests, answer normally when you can."""
 
 
 class ChatMessage(BaseModel):

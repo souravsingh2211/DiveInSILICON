@@ -1,0 +1,55 @@
+.cr .pl.tl-page{max-width:920px}
+.cr .pl .tl{display:block;margin-top:28px;padding:26px}
+.cr .pl-form fieldset{padding:0;border:0}
+.cr .pl-form legend{margin-bottom:10px;padding:0;font-size:14px;font-weight:700}
+.cr .pl-form fieldset p{margin-top:12px;font-size:14px;line-height:1.55;opacity:.8}
+.cr .pl-fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-top:22px}
+.cr .pl-fields label{display:grid;align-content:start;gap:8px;font-size:14px;font-weight:700}
+.cr .pl-fields small{font-weight:400}
+.cr .pl-fields input[type=date]{height:44px;padding:0 13px;border:1px solid rgba(14,27,51,.2);border-radius:12px;background:rgba(255,255,255,.65);color:var(--ink);font:400 15px var(--T);min-width:0}
+.cr .pl-fields input[type=range]{height:44px;margin:0;accent-color:#2f5bff}
+.cr .pl-opts{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px}
+.cr .pl-opts label{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
+.cr .pl-opts input{width:17px;height:17px;accent-color:#2f5bff}
+.cr .pl-sum{display:grid;gap:8px;margin-top:22px;padding:16px 18px;border-radius:16px;background:rgba(47,91,255,.09);font-size:15px;line-height:1.55}
+.cr .pl-sum b{font:800 19px var(--D)}
+.cr .pl-sum .dt-btn{margin-left:6px}
+.cr .pl-form>.dt-acts{margin-top:18px}
+.cr .pl-top h2{margin-bottom:12px}
+.cr .pl-top p{margin-top:10px;font-size:14.5px}
+.cr .pl-top .dt-acts{align-items:center;margin-top:18px}
+.cr .pl-weeks{display:grid;gap:12px;margin-top:20px}
+.cr .pl-weeks details{padding:0 22px;border-radius:20px}
+.cr .pl-weeks .is-now{border-color:var(--blue)}
+.cr .pl-weeks summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:60px;padding:14px 0;cursor:pointer;list-style:none;font-size:14px}
+.cr .pl-weeks summary::-webkit-details-marker{display:none}
+.cr .pl-weeks summary b{font:800 18px var(--D)}
+.cr .pl-weeks summary em{padding:3px 10px;border-radius:99px;background:var(--blue);color:#fff;font:700 12px var(--T)}
+.cr .pl-weeks summary small{margin-left:auto;font-size:13px;opacity:.8}
+.cr .pl-weeks summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-top:-4px}
+.cr .pl-weeks details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.cr .pl-weeks details>p{padding-bottom:18px;font-size:14.5px}
+.cr .pl-weeks section{padding:14px 0;border-top:1px solid rgba(14,27,51,.1)}
+.cr .pl-weeks h3{display:flex;align-items:center;gap:10px;font:700 15px var(--T)}
+.cr .pl-weeks h3 small{margin-left:auto;font-weight:400;font-size:13px;opacity:.75}
+.cr .pl-weeks ul{display:grid;gap:3px;margin-top:8px;padding:0;list-style:none}
+.cr .pl-weeks li{display:flex;align-items:flex-start;gap:11px;padding:5px 0;font-size:14.5px;line-height:1.45}
+.cr .pl-weeks li a{color:var(--ink);text-decoration:none}.cr .pl-weeks li a:hover{text-decoration:underline;text-underline-offset:3px}
+.cr .pl-weeks .is-done a{opacity:.65}
+.cr .pl-tick{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid rgba(14,27,51,.3);border-radius:50%}
+.cr .pl-tick svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cr .is-done .pl-tick{background:#0d8a72;border-color:#0d8a72}
+.cr .pl-foot{margin-top:18px}
+.cr .pl-card ul{display:grid;gap:2px;padding:0;list-style:none}
+.cr .pl-card li{padding:7px 0;font-size:14.5px;line-height:1.35}
+.cr .pl-card li+li{border-top:1px solid rgba(14,27,51,.09)}
+.cr .pl-card li a{display:block;color:var(--ink);font-weight:700;text-decoration:none}.cr .pl-card li a:hover{text-decoration:underline;text-underline-offset:3px}
+.cr .pl-card li small{font-size:12.5px;opacity:.75}
+.cr .pl-card>p{font-size:14.5px;line-height:1.55}
+.cr .pl-card>.dbx-link{margin-top:12px}
+@media (max-width:760px){.cr .pl-fields{grid-template-columns:minmax(0,1fr)}.cr .pl-weeks details{padding:0 16px}.cr .pl .tl{padding:20px}}
+:root[data-theme="dark"] .cr .pl-fields input[type=date]{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-theme="dark"] .cr .pl-tick{border-color:rgba(255,255,255,.35)}
+:root[data-theme="dark"] .cr :is(.pl-weeks section,.pl-card li+li){border-color:rgba(255,255,255,.12)}
+:root[data-theme="dark"] .cr .pl-weeks summary em{color:#0a0f1d}
+:root[data-theme="dark"] .cr .pl-sum{background:rgba(125,155,255,.14)}

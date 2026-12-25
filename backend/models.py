@@ -46,6 +46,18 @@ class ActivityDay(Base):
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
+class Note(Base):
+    """A learner's own note on one step, with the same item and step numbers as Progress."""
+    __tablename__ = "notes"
+    __table_args__ = (UniqueConstraint("user_id", "item", "step", name="uq_note_step"),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    item = Column(String(80), nullable=False)
+    step = Column(Integer, nullable=False)
+    text = Column(String(4000), nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
 class ContactMessage(Base):
     """A message sent from the Contact page."""
     __tablename__ = "contact_messages"

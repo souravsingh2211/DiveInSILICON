@@ -24,6 +24,7 @@ function Page({ title, lead, children }) {
 const HELP = [
   ['Where should I start?', 'Start with Stage 1 on the Courses page, or open the Roadmap and pick the role you are aiming for. It lists the courses in order.'],
   ['How is my progress saved?', 'Log in, then use “Mark complete” on a module, question or milestone. Your progress is saved to your account and shown on your dashboard.'],
+  ['Where are my notes, plan and resume?', 'Notes are saved to your account when you are logged in. Your study plan and resume stay in the browser you used, so they do not show up on another device. Save the resume as a PDF to take it with you.'],
   ['How do I get a certificate?', 'Finish every module of a course. The certificate then appears on the course page and on your dashboard, and you can download it.'],
   ['What does Pro include?', 'Pro opens the advanced courses with one payment. The other courses, interview prep, projects, flashcards and the Playground are free. The first module of every Pro course is free too.'],
   ['I paid but my courses are still locked.', 'Wait a few minutes and reload the page. If they are still locked, send us your payment ID from the Contact page. Do not pay a second time.'],
@@ -104,11 +105,12 @@ export function Privacy() {
           <li>A hashed version of your password, if you signed up with email. We never store the password itself.</li>
           <li>An account identifier from Google or Microsoft, if you sign in that way.</li>
           <li>The steps you mark as done and the days you were active, for your progress, streak and certificates.</li>
+          <li>The notes you write next to lessons, questions and problems.</li>
           <li>Your Pro purchases: order ID, payment ID, amount and status. We never receive your card or UPI details.</li>
           <li>Messages you send from the Contact page, with the email address you give.</li>
         </ul>
         <h2>In your browser</h2>
-        <p>Your browser keeps a sign-in token and your light or dark theme choice. Your chat with Sili is kept only for the current browser tab.</p>
+        <p>Your browser keeps a sign-in token and your light or dark theme choice. It also keeps your study plan, mock test results, practice code and resume. We do not receive those. Your chat with Sili is kept only for the current browser tab.</p>
         <h2>Sili, the study assistant</h2>
         <p>When AI answers are switched on, your chat messages are sent to an AI provider (Google Gemini or OpenAI) to write the reply. Do not share private information in the chat.</p>
         <h2>Other services</h2>

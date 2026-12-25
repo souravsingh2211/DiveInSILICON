@@ -1,0 +1,9 @@
+.cr .nt.tl-page{max-width:900px}
+.cr .nt-none{margin-top:28px;padding:30px}
+.cr .nt-none h2{font:800 22px var(--D)}
+.cr .nt-none p{max-width:60ch;margin-top:8px;font-size:15px;line-height:1.6}
+.cr .nt-list{display:grid;gap:12px;list-style:none;padding:0}
+.cr .nt-list li{padding:18px 20px;border-radius:20px}
+.cr .nt-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:700 15px var(--T)}
+.cr .nt-top a{color:var(--ink);text-underline-offset:3px}
+.cr .nt-list li>p{max-width:70ch;margin-top:10px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}

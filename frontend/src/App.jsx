@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from
 import { AuthProvider, useAuth } from './AuthContext'
 import { ThemeProvider } from './ThemeContext'
 import { ProgressProvider } from './ProgressContext'
+import { NotesProvider } from './NotesContext'
 import { lazy, Suspense, useEffect } from 'react'
 import Home from './pages/Home'
 import SiteChatbot from './components/SiteChatbot'
@@ -26,6 +27,16 @@ const pages = {
   Info: () => import('./pages/Info'),
   Pro: () => import('./pages/Pro'),
   Flashcards: () => import('./pages/Flashcards'),
+  Practice: () => import('./pages/Practice'),
+  PracticeProblem: () => import('./pages/PracticeProblem'),
+  Quiz: () => import('./pages/Quiz'),
+  Tools: () => import('./pages/Tools'),
+  Glossary: () => import('./pages/Glossary'),
+  Lab: () => import('./pages/Lab'),
+  Planner: () => import('./pages/Planner'),
+  Resume: () => import('./pages/Resume'),
+  CheatSheets: () => import('./pages/CheatSheets'),
+  Notes: () => import('./pages/Notes'),
 }
 const Login = lazy(pages.Login)
 const Dashboard = lazy(pages.Dashboard)
@@ -38,6 +49,16 @@ const ItemDetail = lazy(pages.ItemDetail)
 const Missing = lazy(pages.Missing)
 const Pro = lazy(pages.Pro)
 const Flashcards = lazy(pages.Flashcards)
+const Practice = lazy(pages.Practice)
+const PracticeProblem = lazy(pages.PracticeProblem)
+const Quiz = lazy(pages.Quiz)
+const Tools = lazy(pages.Tools)
+const Glossary = lazy(pages.Glossary)
+const Lab = lazy(pages.Lab)
+const Planner = lazy(pages.Planner)
+const Resume = lazy(pages.Resume)
+const CheatSheets = lazy(pages.CheatSheets)
+const Notes = lazy(pages.Notes)
 const info = name => lazy(() => pages.Info().then(m => ({ default: m[name] })))
 const Help = info('Help'), Contact = info('Contact'), Privacy = info('Privacy'), Terms = info('Terms')
 
@@ -80,6 +101,7 @@ export default function App() {
       <ThemeProvider>
       <AuthProvider>
       <ProgressProvider>
+      <NotesProvider>
         <PageTitle />
         <ScrollManager />
         <AnnouncementBar />
@@ -103,6 +125,17 @@ export default function App() {
           <Route path="/dashboard" element={<Private><Dashboard /></Private>} />
           <Route path="/pro" element={<Pro />} />
           <Route path="/flashcards" element={<Flashcards />} />
+          <Route path="/practice" element={<Practice />} />
+          <Route path="/practice/:id" element={<PracticeProblem />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/tools" element={<Tools />} />
+          <Route path="/glossary" element={<Glossary />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="/planner" element={<Planner />} />
+          <Route path="/resume" element={<Resume />} />
+          <Route path="/cheatsheets" element={<CheatSheets />} />
+          <Route path="/cheatsheets/:id" element={<CheatSheets />} />
+          <Route path="/notes" element={<Notes />} />
           <Route path="/help" element={<Help />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
@@ -113,6 +146,7 @@ export default function App() {
         <SiteChatbot />
         <SearchPalette />
         <PlaygroundDock />
+      </NotesProvider>
       </ProgressProvider>
       </AuthProvider>
       </ThemeProvider>

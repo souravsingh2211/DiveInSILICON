@@ -4,6 +4,7 @@ export const NAV = [
   ['Home', '/'],
   ['Courses', '/courses'],
   ['Roadmap', '/roadmap'],
+  ['Practice', '/practice'],
   ['Interview prep', '/interview'],
   ['Projects', '/projects'],
   ['Internships', '/internships'],
