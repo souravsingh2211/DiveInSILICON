@@ -134,7 +134,7 @@ export default function Catalog({ kind }) {
           const relatedCompanies = selectedCompany ? [selectedCompany.name] : (c.companies || []).slice(0, 3)
           return (
           <article className="cr-card cr-click" data-tilt key={c.id} style={{ animationDelay: `${Math.min(i, 8) * 55}ms` }} onPointerMove={spot} onClick={() => open(c)}>
-            {thumbnail && <CourseThumbnail topic={thumbnail} className="iv-interview-thumb" />}
+            {thumbnail && <CourseThumbnail topic={thumbnail} label={c.title} className="iv-interview-thumb" />}
             <div className="cr-top">
               <div className="cr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={cfg.icon} /></svg></div>
               <span className="cr-tag">{c.tag}</span>

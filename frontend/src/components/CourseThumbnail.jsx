@@ -1,44 +1,37 @@
-import { useId } from 'react'
 import { useTheme } from '../ThemeContext'
+import './CourseThumbnail.css'
 
-// Same colours as the homepage chip: silicon core, traces and glass layers.
-const HOME_CHIP_PALETTE = [
-  '#0c1426', '#27325a', '#30488e', '#2f5bff', '#6388f5',
-  '#7fa2ff', '#aac8ff', '#bed4ff', '#cddeff', '#eef3ff', '#ffffff',
-]
-const channelTable = channel => HOME_CHIP_PALETTE
-  .map(hex => (parseInt(hex.slice(1 + channel * 2, 3 + channel * 2), 16) / 255).toFixed(5))
-  .join(' ')
-const RED = channelTable(0)
-const GREEN = channelTable(1)
-const BLUE = channelTable(2)
+// Real text stays sharp at every card size and keeps the topic names accurate.
+const TITLES = {
+  'cmos-basics': ['CMOS', 'BASICS'],
+  'digital-for-vlsi': ['DIGITAL', 'LOGIC'],
+  'verilog-zero': ['VERILOG', 'HDL'],
+  'advanced-rtl': ['ADVANCED', 'RTL'],
+  'sv-verification': ['SV', 'VERIFICATION'],
+  uvm: ['UVM', 'MASTERCLASS'],
+  synthesis: ['LOGIC', 'SYNTHESIS'],
+  sta: ['STATIC', 'TIMING'],
+  'pd-flow': ['PHYSICAL', 'DESIGN'],
+  'low-power': ['LOW POWER', 'DESIGN'],
+  dft: ['DFT &', 'SCAN'],
+  'analog-ic': ['ANALOG IC', 'BASICS'],
+  'vlsi-interview': ['VLSI', 'INTERVIEW'],
+  'rtl-practice': ['RTL CODING', 'PRACTICE'],
+}
+const COMPACT_TITLES = new Set(['advanced-rtl', 'low-power', 'vlsi-interview', 'rtl-practice'])
 
-export default function CourseThumbnail({ topic, className = '' }) {
-  const filterId = `chip-palette-${useId().replace(/:/g, '')}`
+export default function CourseThumbnail({ topic, className = '', label }) {
   const { dark } = useTheme()
-  const thumbnail = dark ? 'glass-night' : 'glass'
+  const theme = dark ? 'editorial-dark' : 'editorial-light'
+  const lines = label ? [label.toUpperCase()] : (TITLES[topic] || [topic.replaceAll('-', ' ').toUpperCase()])
+  const long = COMPACT_TITLES.has(topic) || lines.some(line => line.length > 10)
 
   return (
-    <div className={`cr-thumb ${className}`} style={{ '--thumbnail-palette': dark ? 'none' : `url(#${filterId})` }}>
-      <svg className="cr-thumb-palette" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id={filterId} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-            <feColorMatrix type="saturate" values="0" />
-            <feComponentTransfer>
-              <feFuncR type="linear" slope="2.2" intercept="-1.2" />
-              <feFuncG type="linear" slope="2.2" intercept="-1.2" />
-              <feFuncB type="linear" slope="2.2" intercept="-1.2" />
-            </feComponentTransfer>
-            <feComponentTransfer>
-              <feFuncR type="table" tableValues={RED} />
-              <feFuncG type="table" tableValues={GREEN} />
-              <feFuncB type="table" tableValues={BLUE} />
-              <feFuncA type="identity" />
-            </feComponentTransfer>
-          </filter>
-        </defs>
-      </svg>
-      <img src={`/course-thumbnails/${thumbnail}/${topic}.webp?v=6`} alt="" loading="lazy" decoding="async" />
+    <div className={`cr-thumb ${className}`}>
+      <img src={`/course-thumbnails/${theme}/${topic}.webp`} alt="" loading="lazy" decoding="async" />
+      <span className={`cr-thumb-title${long ? ' cr-thumb-title-long' : ''}`} aria-hidden="true">
+        {lines.map((line, index) => <span key={index}>{line}</span>)}
+      </span>
     </div>
   )
 }

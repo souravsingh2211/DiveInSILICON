@@ -1,0 +1,5 @@
+.cr-thumb{container-type:inline-size}
+.cr-thumb-title{position:absolute;z-index:2;inset:0 auto 0 4.5%;width:43%;display:flex;flex-direction:column;justify-content:center;color:#071945;font:900 clamp(17px,7.2cqw,50px)/.94 var(--D,'Arial Black',sans-serif);letter-spacing:-.055em;text-wrap:balance;pointer-events:none}
+.cr-thumb-title span{display:block}
+.cr-thumb-title-long{font-size:clamp(14px,5cqw,36px);letter-spacing:-.05em;overflow-wrap:break-word}
+:root[data-theme="dark"] .cr-thumb-title{color:#f0f5ff}

@@ -226,8 +226,7 @@ h1{font:800 clamp(38px,5.2vw,68px)/1.02 var(--D);letter-spacing:-.02em}
 .hm .hm-facts b{font:800 20px var(--D);margin-right:3px}
 .hm .hm-facts+.hm-hint{margin-top:22px}
 .hm .hm-cthumb{position:relative;aspect-ratio:16/9;overflow:hidden}
-.hm .hm-cthumb svg{position:absolute}
-.hm .hm-cthumb img{display:block;width:100%;height:100%;object-fit:cover;filter:var(--thumbnail-palette,none);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hm .hm-cthumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .hm .hm-cc:hover .hm-cthumb img{transform:scale(1.05)}
 .hm .hm-cbody h3{font:800 21px/1.15 var(--D);letter-spacing:-.01em;margin-bottom:8px}
 .hm,.cr{overflow-x:clip}
